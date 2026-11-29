@@ -372,6 +372,20 @@ async function syncStatusFromItems(conn, orderId) {
   return null;
 }
 
+// Runs a status change under a row lock. `order` was read before the transaction, so two
+// simultaneous requests (double click, two staff) would otherwise both apply the side effects
+// (promo count restored twice, customer stats added twice). The second one now sees the changed
+// status and is rejected.
+async function changeStatusLocked(order, next) {
+  await withTransaction(async (conn) => {
+    const locked = await OrderModel.lockById(order.id, conn);
+    if (!locked || locked.status !== order.status) {
+      throw new AppError('This order was just updated by someone else. Please refresh and try again.', 409, 'STATE_CHANGED');
+    }
+    await applyStatus(conn, order, next);
+  });
+}
+
 async function applyStatus(conn, order, next) {
   if (next === 'preparing') {
     await OrderModel.setItemsStatusFrom(order.id, ['pending', 'ready'], 'preparing', 0, conn);
@@ -518,7 +532,12 @@ const OrderService = {
           conn
         );
       }
-      if (pricing.discount) await DiscountModel.adjustUsed(pricing.discount.id, 1, conn);
+      if (pricing.discount) {
+        // Atomic claim: the limit is re-checked inside the UPDATE, so two orders racing for the
+        // last use of a code cannot both succeed.
+        const claimed = await DiscountModel.claimUse(pricing.discount.id, conn);
+        if (!claimed) throw new AppError('This promo code has just been fully used.', 409, 'PROMO_EXHAUSTED');
+      }
 
       return { orderId, orderNumber, itemCount: lines.reduce((sum, line) => sum + line.quantity, 0) };
     });
@@ -631,7 +650,7 @@ const OrderService = {
       throw new AppError('You do not have permission to make this status change.', 403, 'FORBIDDEN');
     }
 
-    await withTransaction((conn) => applyStatus(conn, order, next));
+    await changeStatusLocked(order, next);
     logActivity({
       userId: actor.id,
       action: `Order ${order.order_number} status changed to ${next}`,
@@ -653,7 +672,7 @@ const OrderService = {
       throw new AppError('Only orders that have not started preparing can be cancelled.', 409, 'NOT_CANCELLABLE');
     }
 
-    await withTransaction((conn) => applyStatus(conn, order, 'cancelled'));
+    await changeStatusLocked(order, 'cancelled');
     logActivity({ userId: user.id, action: `Customer cancelled order ${order.order_number}`, activityType: 'order', entityType: 'order', entityId: id });
     await notifyRoles([ROLES.KITCHEN, ROLES.MANAGER], {
       title: 'Order cancelled',

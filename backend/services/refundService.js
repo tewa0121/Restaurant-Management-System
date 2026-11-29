@@ -19,7 +19,13 @@ const requireRefund = async (id) => {
 };
 
 async function applyApproval(conn, refund, approverId) {
-  await RefundModel.lockById(refund.id, conn);
+  // Re-read the status AFTER taking the row lock. Two simultaneous approvals (double click,
+  // two managers) both pass the pre-check in approve(); without this the same partial refund
+  // would be applied to the invoice twice.
+  const locked = await RefundModel.lockById(refund.id, conn);
+  if (!locked || locked.status !== 'pending') {
+    throw new AppError(`This refund is already ${locked ? locked.status : 'processed'}.`, 409, 'INVALID_STATE');
+  }
   await InvoiceModel.lockById(refund.invoice_id, conn);
 
   const payment = await InvoiceModel.findPayment(refund.payment_id, conn);
@@ -135,7 +141,14 @@ const RefundService = {
     const refund = await requireRefund(id);
     if (refund.status !== 'pending') throw new AppError(`This refund is already ${refund.status}.`, 409, 'INVALID_STATE');
 
-    await RefundModel.setStatus(id, 'rejected', actor.id);
+    await withTransaction(async (conn) => {
+      // Lock + re-check so a reject can never overwrite a refund that was approved a moment ago.
+      const locked = await RefundModel.lockById(id, conn);
+      if (!locked || locked.status !== 'pending') {
+        throw new AppError(`This refund is already ${locked ? locked.status : 'processed'}.`, 409, 'INVALID_STATE');
+      }
+      await RefundModel.setStatus(id, 'rejected', actor.id, conn);
+    });
     logActivity({
       userId: actor.id,
       action: `Rejected refund ${id} for invoice ${refund.invoice_number}`,

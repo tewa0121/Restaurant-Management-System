@@ -284,6 +284,11 @@ const OrderModel = {
     );
   },
 
+  async lockById(id, conn) {
+    const [rows] = await exec(conn).query('SELECT id, status FROM orders WHERE id = ? FOR UPDATE', [id]);
+    return rows[0] || null;
+  },
+
   async setStatus(orderId, status, conn) {
     await exec(conn).query('UPDATE orders SET status = ? WHERE id = ?', [status, orderId]);
   },

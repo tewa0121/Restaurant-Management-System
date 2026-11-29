@@ -1,64 +1,70 @@
 const jwt = require('jsonwebtoken');
 const { jwtSecret } = require('../config/auth');
-const db = require('../config/database');
+const UserModel = require('../models/userModel');
+
+const reject = (res, code, message) => res.status(401).json({ success: false, code, message });
+
+// Verifies the Bearer token and the server-side session behind it.
+// Returns { user } on success or { error: { code, message } } on failure.
+async function authenticate(req) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { error: { code: 'NO_TOKEN', message: 'Access denied. No token provided.' } };
+  }
+
+  let decoded;
+  try {
+    // Pin the algorithm: tokens are signed with HS256 (jsonwebtoken's default).
+    decoded = jwt.verify(authHeader.split(' ')[1], jwtSecret, { algorithms: ['HS256'] });
+  } catch (err) {
+    const code = err.name === 'TokenExpiredError' ? 'TOKEN_EXPIRED' : 'INVALID_TOKEN';
+    return { error: { code, message: 'Invalid or expired token.' } };
+  }
+
+  // Every token we issue carries a jti that maps to a row in user_sessions.
+  // A token without one cannot be revoked, so it is not accepted.
+  if (!decoded.jti) {
+    return { error: { code: 'INVALID_TOKEN', message: 'Invalid or expired token.' } };
+  }
+
+  // The session must be unrevoked, unexpired and belong to an ACTIVE user.
+  if (!(await UserModel.isSessionActive(decoded.jti))) {
+    return { error: { code: 'SESSION_REVOKED', message: 'Session expired or revoked.' } };
+  }
+
+  return {
+    user: {
+      id: decoded.sub,
+      roles: decoded.roles,
+      role: decoded.role,
+      sessionId: decoded.jti,
+    },
+  };
+}
 
 const verifyToken = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        success: false,
-        code: 'NO_TOKEN',
-        message: 'Access denied. No token provided.',
-      });
-    }
-
-    const token = authHeader.split(' ')[1];
-    const decoded = jwt.verify(token, jwtSecret);
-
-    if (decoded.jti) {
-      const [sessions] = await db.query(
-        'SELECT * FROM user_sessions WHERE token_id = ? AND revoked_at IS NULL',
-        [decoded.jti]
-      );
-      if (sessions.length === 0) {
-        return res.status(401).json({
-          success: false,
-          code: 'SESSION_REVOKED',
-          message: 'Session expired or revoked.',
-        });
-      }
-      req.user = {
-        id: decoded.sub,
-        roles: decoded.roles,
-        role: decoded.role,
-        sessionId: decoded.jti,
-      };
-    } else {
-      req.user = {
-        id: decoded.sub,
-        roles: decoded.roles,
-        role: decoded.role,
-      };
-    }
-
+    const result = await authenticate(req);
+    if (result.error) return reject(res, result.error.code, result.error.message);
+    req.user = result.user;
     return next();
   } catch (err) {
-    const code = err.name === 'TokenExpiredError' ? 'TOKEN_EXPIRED' : 'INVALID_TOKEN';
-    return res.status(401).json({
-      success: false,
-      code,
-      message: 'Invalid or expired token.',
-    });
+    return next(err);
   }
 };
 
+// For public endpoints that behave differently when signed in (menu prices, customer
+// dashboard). A missing, expired or revoked token means "anonymous guest" here and must
+// not produce a 401: the browser would treat that as a dead session and send a guest
+// who merely has a stale token to the staff login page.
 const optionalAuth = async (req, res, next) => {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  try {
+    const result = await authenticate(req);
+    if (result.user) req.user = result.user;
     return next();
+  } catch (err) {
+    return next(err);
   }
-  return verifyToken(req, res, next);
 };
 
 module.exports = verifyToken;

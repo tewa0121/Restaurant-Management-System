@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import {
-  Home, Utensils, Grid, Tag, ShoppingBag, Heart, Clock, User, BookOpen, HelpCircle,
-  Gift, Search, Bell, X, Minus, Plus, Trash2, CreditCard, Banknote, Wallet, ArrowRight,
-  CheckCircle2, LayoutDashboard, ChefHat, Receipt, Users, Sun, Moon, UtensilsCrossed,
+  Home, Utensils, Grid, Tag, ShoppingBag, Heart, Clock, User, BookOpen, HelpCircle, Gift,
+  Search, Bell, X, Minus, Plus, Trash2, CreditCard, ArrowRight, CheckCircle2,
+  LayoutDashboard, ChefHat, Receipt, Users, Sun, Moon, UtensilsCrossed,
   Settings as SettingsIcon, Calendar, UserCheck, UserCog, Boxes, Truck, BarChart3,
-  History, Store, DollarSign, FileText, AlertTriangle, Menu as MenuIcon, XCircle,
-  RefreshCw, ShieldCheck, CheckSquare, RotateCcw, Printer, LogOut,
+  History, Store, DollarSign, FileText, AlertTriangle, Menu as MenuIcon, CheckSquare,
+  RotateCcw, Printer, LogOut,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -14,6 +14,8 @@ import { useTheme } from '../../context/ThemeContext';
 import ThemeLayout from './ThemeLayout';
 import notificationService, { isNotificationRead } from '../../services/notificationService';
 import usePolling from '../../hooks/usePolling';
+import { UserBadge } from '../common/Badge';
+import PageLoader from '../common/PageLoader';
 
 // ==========================================
 // 1. PORTAL CONFIG (roles + paths match App.jsx)
@@ -692,13 +694,45 @@ export function NotificationBell({ role = 'customer' }) {
   );
 }
 
+// Links shown in the header profile menu (Sign out is added by UserBadge).
+// Only the waiter and customer portals have a dedicated profile page.
+const PROFILE_MENU = {
+  admin: [
+    { label: 'Settings', icon: SettingsIcon, path: '/admin/panel/settings' },
+    { label: 'Notifications', icon: Bell, path: '/admin/panel/notifications' },
+  ],
+  manager: [
+    { label: 'Settings', icon: SettingsIcon, path: '/manager/settings' },
+    { label: 'Notifications', icon: Bell, path: '/manager/notifications' },
+  ],
+  cashier: [
+    { label: 'Settings', icon: SettingsIcon, path: '/cashier/settings' },
+    { label: 'Notifications', icon: Bell, path: '/cashier/notifications' },
+  ],
+  kitchen: [
+    { label: 'Settings', icon: SettingsIcon, path: '/kitchen/settings' },
+    { label: 'Notifications', icon: Bell, path: '/kitchen/notifications' },
+  ],
+  waiter: [
+    { label: 'My Profile', icon: User, path: '/waiter/profile' },
+    { label: 'Settings', icon: SettingsIcon, path: '/waiter/settings' },
+    { label: 'Notifications', icon: Bell, path: '/waiter/notifications' },
+  ],
+  customer: [
+    { label: 'My Profile', icon: User, path: '/profile' },
+    { label: 'My Orders', icon: ShoppingBag, path: '/orders' },
+    { label: 'Favorites', icon: Heart, path: '/favorites' },
+    { label: 'Notifications', icon: Bell, path: '/notifications' },
+  ],
+};
+
 // ==========================================
 // 5. CUSTOMER HEADER
 // ==========================================
 export function CustomerHeader({ onOpenCart, onOpenMobileMenu, searchQuery = '', onSearchChange }) {
   const { isDarkMode, toggleTheme } = useTheme();
   const { cart } = useCart();
-  const { user } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
 
   const totalItemsCount = cart ? cart.reduce((sum, item) => sum + item.qty, 0) : 0;
   const displayName = user?.name || user?.fullName || 'Customer';
@@ -751,14 +785,15 @@ export function CustomerHeader({ onOpenCart, onOpenMobileMenu, searchQuery = '',
           )}
         </button>
 
-        <div className="flex items-center gap-2 pl-2 border-l border-gray-200 dark:border-gray-800">
-          <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
-            {displayName[0].toUpperCase()}
-          </div>
-          <span className="hidden sm:inline text-xs font-bold text-gray-800 dark:text-gray-200">
-            {displayName}
-          </span>
-        </div>
+        <UserBadge
+          name={displayName}
+          email={user?.email}
+          roleName="Customer"
+          items={PROFILE_MENU.customer}
+          signedIn={isAuthenticated}
+          onSignOut={logout}
+          signOutRedirect="/"
+        />
       </div>
     </header>
   );
@@ -769,8 +804,9 @@ export function CustomerHeader({ onOpenCart, onOpenMobileMenu, searchQuery = '',
 // ==========================================
 export function PortalHeader({ title, subtitle, roleName, onOpenMobileMenu }) {
   const { isDarkMode, toggleTheme } = useTheme();
-  const { user } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const displayName = user?.name || user?.fullName || 'System User';
+  const roleKey = (roleName || '').toLowerCase();
 
   return (
     <header className="h-16 bg-white dark:bg-[#0B1426] border-b border-gray-100 dark:border-gray-800 px-4 sm:px-6 flex items-center justify-between shrink-0 sticky top-0 z-20 font-sans">
@@ -802,19 +838,15 @@ export function PortalHeader({ title, subtitle, roleName, onOpenMobileMenu }) {
 
         <NotificationBell role={(roleName || '').toLowerCase()} />
 
-        <div className="flex items-center gap-2 pl-2 border-l border-gray-200 dark:border-gray-800">
-          <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-xs">
-            {displayName[0].toUpperCase()}
-          </div>
-          <div className="hidden sm:block text-left">
-            <span className="text-xs font-bold text-gray-800 dark:text-gray-200 block leading-tight">
-              {displayName}
-            </span>
-            <span className="text-[9px] text-emerald-600 font-extrabold uppercase block leading-tight">
-              {roleName}
-            </span>
-          </div>
-        </div>
+        <UserBadge
+          name={displayName}
+          email={user?.email}
+          roleName={roleName}
+          items={PROFILE_MENU[roleKey] || []}
+          signedIn={isAuthenticated}
+          onSignOut={logout}
+          signOutRedirect="/admin"
+        />
       </div>
     </header>
   );
@@ -828,38 +860,9 @@ export function CustomerCartPanel({ isOpen, onClose }) {
   const location = useLocation();
   const panelRef = useRef(null);
 
-  const { cart, removeFromCart, updateQuantity, subtotal, totalAmount, clearCart } = useCart();
-  const { isAuthenticated, user, login, register } = useAuth();
-
-  const [selectedPayment, setSelectedPayment] = useState(null);
-  const [checkoutStep, setCheckoutStep] = useState('cart');
-  const [authMode, setAuthMode] = useState('login');
-  const [showConfirmPopup, setShowConfirmPopup] = useState(false);
-  const [isLoyaltyApplied, setIsLoyaltyApplied] = useState(false);
-  const [authForm, setAuthForm] = useState({ fullName: '', email: '', password: '', phone: '' });
-  const [formError, setFormError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { cart, removeFromCart, updateQuantity, subtotal, formatMoney } = useCart();
 
   const totalItemsCount = cart ? cart.reduce((sum, item) => sum + item.qty, 0) : 0;
-
-  const getUserOrderCount = () => {
-    try {
-      const allOrders = JSON.parse(localStorage.getItem('resto_orders') || '[]');
-      const activeUserEmail = user?.email || authForm.email;
-      if (activeUserEmail) {
-        return allOrders.filter((o) => o.customerEmail?.toLowerCase() === activeUserEmail.toLowerCase()).length;
-      }
-      return user?.orderCount || 0;
-    } catch {
-      return 0;
-    }
-  };
-
-  const pastOrdersCount = getUserOrderCount();
-  const REQUIRED_ORDERS = 10;
-  const isEligibleForLoyalty = pastOrdersCount >= REQUIRED_ORDERS;
-  const discountAmount = isEligibleForLoyalty && isLoyaltyApplied ? subtotal * 0.1 : 0;
-  const finalPayableAmount = Math.max(0, totalAmount - discountAmount);
 
   useEffect(() => {
     if (isOpen) onClose();
@@ -867,7 +870,7 @@ export function CustomerCartPanel({ isOpen, onClose }) {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
     const handleOutside = (e) => {
       if (panelRef.current && panelRef.current.contains(e.target)) return;
       if (e.target.closest && e.target.closest('[data-cart-toggle]')) return;
@@ -879,382 +882,103 @@ export function CustomerCartPanel({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
-  const handleInputChange = (e) => {
-    setAuthForm({ ...authForm, [e.target.name]: e.target.value });
-    if (formError) setFormError('');
-  };
-
-  const validateForm = () => {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(authForm.email.trim())) {
-      setFormError('Please enter a valid email address.');
-      return false;
-    }
-    if (!authForm.password.trim()) {
-      setFormError('Please enter your password.');
-      return false;
-    }
-    if (authMode === 'signup' && !authForm.fullName.trim()) {
-      setFormError('Full name is required for registration.');
-      return false;
-    }
-    return true;
-  };
-
-  const handlePayClick = () => {
-    if (!selectedPayment || cart.length === 0) return;
-    if (!isAuthenticated) setCheckoutStep('auth');
-    else setShowConfirmPopup(true);
-  };
-
-  const handleAuthSubmit = async (e) => {
-    e.preventDefault();
-    if (!validateForm()) return;
-
-    setIsSubmitting(true);
-    setFormError('');
-
-    try {
-      if (authMode === 'login') {
-        if (!login) throw new Error('Login handler unavailable.');
-        await login({ email: authForm.email.trim(), password: authForm.password });
-      } else {
-        if (!register) throw new Error('Register handler unavailable.');
-        await register({
-          fullName: authForm.fullName.trim(),
-          name: authForm.fullName.trim(),
-          email: authForm.email.trim(),
-          password: authForm.password,
-          phone: authForm.phone.trim() || undefined,
-        });
-      }
-
-      setCheckoutStep('cart');
-      setShowConfirmPopup(true);
-    } catch (err) {
-      setFormError(err?.message || 'Authentication failed. Please check your details.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const executePayment = (shouldSucceed = true) => {
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setShowConfirmPopup(false);
-      if (shouldSucceed) {
-        setCheckoutStep('success');
-        if (clearCart) clearCart();
-      } else {
-        setCheckoutStep('failed');
-      }
-    }, 800);
-  };
-
-  const handleResetAndClose = () => {
-    setCheckoutStep('cart');
-    setShowConfirmPopup(false);
-    setFormError('');
-    setIsLoyaltyApplied(false);
+  // Ordering happens on the real checkout page, which creates the order through the API
+  // and lets the server calculate tax, delivery and promo codes. This panel only edits the cart.
+  const goToCheckout = () => {
     onClose();
+    navigate('/checkout');
   };
-
-  const handleGoToOrders = () => {
-    setCheckoutStep('cart');
-    setShowConfirmPopup(false);
-    setIsLoyaltyApplied(false);
-    onClose();
-    navigate('/customer/orders');
-  };
-
-  const inputCls =
-    'w-full px-2 py-1 text-[9px] bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded text-gray-900 dark:text-white focus:outline-none focus:border-emerald-600';
 
   return (
     <div className="fixed top-[66px] right-[3px] z-50 font-sans pointer-events-auto">
       <div
         ref={panelRef}
         style={{ width: '200px' }}
-        className="bg-emerald-50 dark:bg-[#0B1426] border border-emerald-200 dark:border-gray-800 rounded-2xl shadow-2xl p-2.5 flex flex-col justify-start max-h-[85vh] overflow-y-auto transition-all shrink-0 scrollbar-thin relative"
+        className="bg-emerald-50 dark:bg-[#0B1426] border border-emerald-200 dark:border-gray-800 rounded-2xl shadow-2xl p-2.5 flex flex-col justify-start max-h-[85vh] overflow-y-auto transition-all shrink-0 relative"
       >
-        {showConfirmPopup && (
-          <div className="absolute inset-0 bg-emerald-50 dark:bg-[#0B1426] z-30 p-2.5 flex flex-col justify-between rounded-2xl">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between pb-1 border-b border-gray-100 dark:border-gray-800">
-                <h4 className="font-extrabold text-[10px] text-gray-900 dark:text-white flex items-center gap-1">
-                  <ShieldCheck size={12} className="text-emerald-600" /> Confirm Order
-                </h4>
-                <button type="button" onClick={() => setShowConfirmPopup(false)} className="p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-white">
-                  <X size={13} />
+        <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800 shrink-0">
+          <h3 className="font-extrabold text-[10px] flex items-center gap-1 text-gray-900 dark:text-white truncate">
+            <ShoppingBag size={13} className="text-emerald-600 shrink-0" />
+            <span>MY CART</span>
+            <span className="bg-emerald-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full shrink-0">
+              {totalItemsCount}
+            </span>
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close cart"
+            className="p-0.5 rounded text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer shrink-0"
+          >
+            <X size={14} />
+          </button>
+        </div>
+
+        <div className="space-y-2 max-h-48 overflow-y-auto divide-y divide-gray-50 dark:divide-gray-800/60 pr-0.5 mt-2 shrink-0">
+          {cart.length === 0 ? (
+            <p className="text-[10px] text-gray-400 py-3 text-center">Cart is empty.</p>
+          ) : (
+            cart.map((item) => (
+              <div key={item.id} className="pt-2 flex items-center gap-1.5 min-w-0">
+                <img
+                  src={item.image || '/assets/food-placeholders/food-burger.png'}
+                  alt={item.name}
+                  className="w-7 h-7 rounded-md object-cover shrink-0 bg-gray-50"
+                />
+                <div className="flex-1 min-w-0">
+                  <h5 className="font-bold text-[9px] truncate text-gray-900 dark:text-white leading-tight">{item.name}</h5>
+                  <span className="font-black text-[9px] text-emerald-600 block">{formatMoney(item.price * item.qty)}</span>
+                </div>
+
+                <div className="flex items-center gap-0.5 bg-gray-50 dark:bg-gray-800 p-0.5 rounded shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(item.id, item.qty - 1)}
+                    aria-label={`Decrease ${item.name}`}
+                    className="p-0.5 text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer"
+                  >
+                    <Minus size={8} />
+                  </button>
+                  <span className="text-[8px] font-bold px-0.5 text-gray-900 dark:text-white">{item.qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => updateQuantity(item.id, item.qty + 1)}
+                    aria-label={`Increase ${item.name}`}
+                    className="p-0.5 text-gray-500 hover:text-gray-900 dark:hover:text-white cursor-pointer"
+                  >
+                    <Plus size={8} />
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => removeFromCart(item.id)}
+                  aria-label={`Remove ${item.name}`}
+                  className="text-gray-400 hover:text-rose-500 p-0.5 shrink-0 cursor-pointer"
+                >
+                  <Trash2 size={11} />
                 </button>
               </div>
+            ))
+          )}
+        </div>
 
-              <div className="bg-gray-50 dark:bg-gray-800/60 p-2 rounded-lg space-y-1 text-[8px]">
-                <div className="flex justify-between text-gray-500">
-                  <span>Customer:</span>
-                  <span className="font-bold text-gray-900 dark:text-white truncate max-w-[90px]">{user?.name || authForm.fullName || 'Verified'}</span>
-                </div>
-                <div className="flex justify-between text-gray-500">
-                  <span>Payment:</span>
-                  <span className="font-bold capitalize text-gray-900 dark:text-white">{selectedPayment}</span>
-                </div>
-                <div className="flex justify-between pt-1 border-t border-gray-200 dark:border-gray-700 font-extrabold text-[9px] text-gray-900 dark:text-white">
-                  <span>Total:</span>
-                  <span className="text-emerald-600">${finalPayableAmount.toFixed(2)}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-1.5 pt-2">
-              <button
-                type="button"
-                onClick={() => executePayment(true)}
-                disabled={isSubmitting}
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[9px] py-1.5 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1"
-              >
-                {isSubmitting ? 'Processing...' : 'Confirm & Pay'}
-              </button>
-              <button
-                type="button"
-                onClick={() => executePayment(false)}
-                className="w-full bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 hover:bg-rose-100 font-bold text-[8px] py-1 rounded-lg transition-all cursor-pointer"
-              >
-                Test Payment Failure
-              </button>
-            </div>
+        <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-800 shrink-0 space-y-2">
+          <div className="flex justify-between text-[10px] font-black text-gray-900 dark:text-white">
+            <span>Subtotal</span>
+            <span className="text-emerald-600">{formatMoney(subtotal)}</span>
           </div>
-        )}
-
-        {checkoutStep === 'cart' && (
-          <>
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800 shrink-0">
-              <h3 className="font-extrabold text-[10px] flex items-center gap-1 text-gray-900 dark:text-white truncate">
-                <ShoppingBag size={13} className="text-emerald-600 shrink-0" />
-                <span>MY CART</span>
-                <span className="bg-emerald-600 text-white text-[8px] font-black px-1.5 py-0.5 rounded-full shrink-0">
-                  {totalItemsCount}
-                </span>
-              </h3>
-              <button type="button" onClick={handleResetAndClose} className="p-0.5 rounded text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer shrink-0">
-                <X size={14} />
-              </button>
-            </div>
-
-            <div className="space-y-2 max-h-36 overflow-y-auto divide-y divide-gray-50 dark:divide-gray-800/60 pr-0.5 mt-2 shrink-0">
-              {cart.length === 0 ? (
-                <p className="text-[10px] text-gray-400 py-3 text-center">Cart is empty.</p>
-              ) : (
-                cart.map((item) => (
-                  <div key={item.id} className="pt-2 flex items-center gap-1.5 min-w-0">
-                    <img
-                      src={item.image || '/assets/food-placeholders/food-burger.png'}
-                      alt={item.name}
-                      className="w-7 h-7 rounded-md object-cover shrink-0 bg-gray-50"
-                    />
-                    <div className="flex-1 min-w-0">
-                      <h5 className="font-bold text-[9px] truncate text-gray-900 dark:text-white leading-tight">{item.name}</h5>
-                      <span className="font-black text-[9px] text-emerald-600 block">${(item.price * item.qty).toFixed(2)}</span>
-                    </div>
-
-                    <div className="flex items-center gap-0.5 bg-gray-50 dark:bg-gray-800 p-0.5 rounded shrink-0">
-                      <button type="button" onClick={() => updateQuantity(item.id, item.qty - 1)} className="p-0.5 text-gray-500 hover:text-gray-900 dark:hover:text-white">
-                        <Minus size={8} />
-                      </button>
-                      <span className="text-[8px] font-bold px-0.5 text-gray-900 dark:text-white">{item.qty}</span>
-                      <button type="button" onClick={() => updateQuantity(item.id, item.qty + 1)} className="p-0.5 text-gray-500 hover:text-gray-900 dark:hover:text-white">
-                        <Plus size={8} />
-                      </button>
-                    </div>
-
-                    <button type="button" onClick={() => removeFromCart(item.id)} className="text-gray-400 hover:text-rose-500 p-0.5 shrink-0">
-                      <Trash2 size={11} />
-                    </button>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-800 shrink-0">
-              <button
-                type="button"
-                disabled={!isEligibleForLoyalty}
-                onClick={() => setIsLoyaltyApplied(!isLoyaltyApplied)}
-                className={`w-full p-1.5 rounded-lg border text-[8px] font-bold transition-all flex items-center justify-between gap-1 ${
-                  isEligibleForLoyalty
-                    ? isLoyaltyApplied
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs cursor-pointer'
-                      : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 cursor-pointer'
-                    : 'bg-gray-50 dark:bg-gray-800/50 text-gray-400 dark:text-gray-500 border-gray-200 dark:border-gray-800 cursor-not-allowed'
-                }`}
-              >
-                <div className="flex items-center gap-1 min-w-0">
-                  <Gift size={11} className="shrink-0" />
-                  <span className="truncate">
-                    {isEligibleForLoyalty
-                      ? isLoyaltyApplied ? '10% Discount Applied!' : 'Apply 10% Loyalty Off'
-                      : '10-Day Loyalty Off'}
-                  </span>
-                </div>
-                <span className="text-[7px] font-black shrink-0 px-1 py-0.5 rounded bg-black/10 dark:bg-white/10">
-                  {pastOrdersCount}/{REQUIRED_ORDERS} Orders
-                </span>
-              </button>
-            </div>
-
-            <div className="space-y-1.5 pt-2 border-t border-gray-100 dark:border-gray-800 mt-2 shrink-0">
-              <label className="text-[8px] font-extrabold uppercase tracking-wider block text-gray-400">Payment Method</label>
-              <div className="grid grid-cols-3 gap-1">
-                {['card', 'cash', 'wallet'].map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setSelectedPayment(type)}
-                    className={`p-1 rounded border text-[8px] font-bold flex flex-col items-center gap-0.5 capitalize transition-all cursor-pointer ${
-                      selectedPayment === type
-                        ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 ring-1 ring-emerald-600/30'
-                        : 'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400'
-                    }`}
-                  >
-                    {type === 'card' && <CreditCard size={11} />}
-                    {type === 'cash' && <Banknote size={11} />}
-                    {type === 'wallet' && <Wallet size={11} />}
-                    <span className="text-[8px]">{type}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-[10px] pt-2 border-t border-gray-100 dark:border-gray-800 space-y-2 shrink-0">
-              <div className="space-y-0.5 text-[10px]">
-                <div className="flex justify-between text-gray-500 text-[9px]">
-                  <span>Subtotal</span>
-                  <span className="font-bold text-gray-900 dark:text-white">${subtotal.toFixed(2)}</span>
-                </div>
-                {discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-600 text-[9px] font-bold">
-                    <span>Loyalty 10% Off</span>
-                    <span>-${discountAmount.toFixed(2)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-[10px] font-black pt-1 border-t border-gray-100 dark:border-gray-800 text-gray-900 dark:text-white">
-                  <span>Total</span>
-                  <span className="text-emerald-600">${finalPayableAmount.toFixed(2)}</span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handlePayClick}
-                disabled={!selectedPayment || cart.length === 0}
-                className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-200 dark:disabled:bg-gray-800 text-white font-bold text-[9px] py-2 rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-all"
-              >
-                <span className="truncate">
-                  {!selectedPayment ? 'Select Payment' : `Pay $${finalPayableAmount.toFixed(2)}`}
-                </span>
-                <ArrowRight size={10} className="shrink-0" />
-              </button>
-            </div>
-          </>
-        )}
-
-        {checkoutStep === 'auth' && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between pb-1 border-b border-gray-100 dark:border-gray-800">
-              <h4 className="font-extrabold text-[10px] text-gray-900 dark:text-white">
-                {authMode === 'login' ? 'Customer Login' : 'Create Account'}
-              </h4>
-              <button type="button" onClick={() => setCheckoutStep('cart')} className="p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-white">
-                <X size={13} />
-              </button>
-            </div>
-
-            {formError && (
-              <p className="text-[8px] text-rose-500 bg-rose-50 dark:bg-rose-950/40 p-1 rounded font-bold border border-rose-200 dark:border-rose-900 leading-tight">
-                {formError}
-              </p>
-            )}
-
-            <form onSubmit={handleAuthSubmit} className="space-y-1.5">
-              {authMode === 'signup' && (
-                <div>
-                  <label className="text-[8px] font-bold text-gray-500 dark:text-gray-400 block mb-0.5">Full Name</label>
-                  <input type="text" name="fullName" value={authForm.fullName} onChange={handleInputChange} placeholder="John Doe" className={inputCls} />
-                </div>
-              )}
-              <div>
-                <label className="text-[8px] font-bold text-gray-500 dark:text-gray-400 block mb-0.5">Email Address</label>
-                <input type="email" name="email" value={authForm.email} onChange={handleInputChange} placeholder="name@example.com" className={inputCls} />
-              </div>
-              <div>
-                <label className="text-[8px] font-bold text-gray-500 dark:text-gray-400 block mb-0.5">Password</label>
-                <input type="password" name="password" value={authForm.password} onChange={handleInputChange} placeholder="••••••••" className={inputCls} />
-              </div>
-              {authMode === 'signup' && (
-                <div>
-                  <label className="text-[8px] font-bold text-gray-500 dark:text-gray-400 block mb-0.5">Phone Number</label>
-                  <input type="tel" name="phone" value={authForm.phone} onChange={handleInputChange} placeholder="+251 9XX XXX XXX" className={inputCls} />
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[9px] py-1.5 rounded-lg transition-all cursor-pointer mt-1 disabled:opacity-50"
-              >
-                {isSubmitting ? 'Verifying...' : authMode === 'login' ? 'Login & Continue' : 'Sign Up & Continue'}
-              </button>
-            </form>
-
-            <div className="text-center pt-1 border-t border-gray-100 dark:border-gray-800">
-              <button
-                type="button"
-                onClick={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setFormError(''); }}
-                className="text-[8px] text-emerald-600 hover:underline font-bold"
-              >
-                {authMode === 'login' ? 'New customer? Sign up here' : 'Already have an account? Login'}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {checkoutStep === 'success' && (
-          <div className="text-center py-2 space-y-3">
-            <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-              <CheckCircle2 size={18} />
-            </div>
-            <div>
-              <h4 className="font-black text-[11px] text-gray-900 dark:text-white">Payment Successful!</h4>
-              <p className="text-[8px] text-gray-500 dark:text-gray-400 mt-0.5">Your order has been placed and sent to the kitchen.</p>
-            </div>
-            <div className="space-y-1.5 pt-1">
-              <button type="button" onClick={handleGoToOrders} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[9px] py-1.5 rounded-lg transition-all cursor-pointer">
-                View Orders
-              </button>
-              <button type="button" onClick={handleResetAndClose} className="w-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-bold text-[8px] py-1 rounded-lg transition-all cursor-pointer">
-                Close
-              </button>
-            </div>
-          </div>
-        )}
-
-        {checkoutStep === 'failed' && (
-          <div className="text-center py-2 space-y-3">
-            <div className="w-8 h-8 bg-rose-100 dark:bg-rose-950/60 text-rose-600 rounded-full flex items-center justify-center mx-auto">
-              <XCircle size={18} />
-            </div>
-            <div>
-              <h4 className="font-black text-[11px] text-gray-900 dark:text-white">Payment Failed</h4>
-              <p className="text-[8px] text-gray-500 dark:text-gray-400 mt-0.5">The transaction was declined.</p>
-            </div>
-            <div className="space-y-1.5 pt-1">
-              <button type="button" onClick={() => setCheckoutStep('cart')} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[9px] py-1.5 rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1">
-                <RefreshCw size={10} />
-                <span>Try Again</span>
-              </button>
-            </div>
-          </div>
-        )}
+          <p className="text-[8px] text-gray-400 leading-snug">Tax, delivery and promo codes are added at checkout.</p>
+          <button
+            type="button"
+            onClick={goToCheckout}
+            disabled={cart.length === 0}
+            className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-200 dark:disabled:bg-gray-800 disabled:text-gray-400 text-white font-bold text-[10px] py-2 rounded-lg transition-all flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+          >
+            <span>Checkout</span>
+            <ArrowRight size={11} />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -1289,7 +1013,9 @@ export function CustomerLayout({ children, context }) {
           />
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 dark:bg-[#070D19] relative pointer-events-auto">
             {children || (
-              <Outlet context={{ ...context, searchQuery, setSearchQuery, isCartOpen, setIsCartOpen }} />
+              <Suspense fallback={<PageLoader />}>
+                <Outlet context={{ ...context, searchQuery, setSearchQuery, isCartOpen, setIsCartOpen }} />
+              </Suspense>
             )}
             <CustomerCartPanel isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
           </main>
@@ -1321,7 +1047,9 @@ function StaffPortalLayout({ role, children, context }) {
             onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
           />
           <main className="flex-1 p-4 sm:p-6 overflow-y-auto bg-gray-50 dark:bg-[#070D19] text-gray-900 dark:text-slate-100">
-            {children || <Outlet context={context} />}
+            <Suspense fallback={<PageLoader />}>
+              {children || <Outlet context={context} />}
+            </Suspense>
           </main>
         </div>
       </div>

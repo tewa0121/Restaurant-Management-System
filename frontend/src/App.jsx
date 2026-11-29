@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import { NotificationProvider } from './context/NotificationContext';
@@ -6,6 +6,8 @@ import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import ProtectedRoute from './routes/ProtectedRoute';
+import ErrorBoundary from './components/common/ErrorBoundary';
+import PageLoader from './components/common/PageLoader';
 
 // --- LAYOUTS ---
 import {
@@ -24,92 +26,94 @@ import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 
 // --- ADMIN PAGES ---
-import AdminDashboard from './pages/admin/Dashboard';
-import UsersAndRoles from './pages/admin/UsersAndRoles';
-import AdminMenuManagement from './pages/admin/MenuManagement';
-import AdminTableManagement from './pages/admin/TableManagement';
-import OrderManagement from './pages/admin/OrderManagement';
-import ReservationManagement from './pages/admin/ReservationManagement';
-import CustomerManagement from './pages/admin/CustomerManagement';
-import EmployeeManagement from './pages/admin/EmployeeManagement';
-import AdminInventoryManagement from './pages/admin/InventoryManagement';
-import SupplierManagement from './pages/admin/SupplierManagement';
-import DeliveryManagement from './pages/admin/DeliveryManagement';
-import PaymentManagement from './pages/admin/PaymentManagement';
-import ReportsAndAnalytics from './pages/admin/ReportsAndAnalytics';
-import LogsAndActivity from './pages/admin/LogsAndActivity';
 // import Restaurants from './pages/admin/Restaurants'; // hidden: single-restaurant system
-import Settings from './pages/admin/Settings';
 
 // --- CASHIER PAGES ---
-import CashierDashboard from './pages/cashier/Dashboard';
-import NewBill from './pages/cashier/NewBill';
-import ActiveBills from './pages/cashier/ActiveBills';
-import HoldBills from './pages/cashier/HoldBills';
-import OrderHistory from './pages/cashier/OrderHistory';
-import PaymentHistory from './pages/cashier/PaymentHistory';
-import Refunds from './pages/cashier/Refunds';
-import Receipts from './pages/cashier/Receipts';
-import SalesSummary from './pages/cashier/SalesSummary';
-import DailyCashReport from './pages/cashier/DailyCashReport';
-import Customers from './pages/cashier/Customers';
-import CashierSettings from './pages/cashier/Settings';
 
 // --- KITCHEN PAGES ---
-import KitchenDashboard from './pages/kitchen/Dashboard';
-import IncomingOrders from './pages/kitchen/IncomingOrders';
-import InProgressOrders from './pages/kitchen/InProgressOrders';
-import ReadyToServe from './pages/kitchen/ReadyToServe';
-import CompletedOrders from './pages/kitchen/CompletedOrders';
-import Ingredients from './pages/kitchen/Ingredients';
-import StockAlerts from './pages/kitchen/StockAlerts';
-import KitchenReports from './pages/kitchen/KitchenReports';
-import Performance from './pages/kitchen/Performance';
-import KitchenSettings from './pages/kitchen/Settings';
 
 // --- MANAGER PAGES ---
-import ManagerDashboard from './pages/manager/Dashboard';
-import ManagerOrders from './pages/manager/Orders';
-import ManagerTableManagement from './pages/manager/TableManagement';
-import ManagerInventoryManagement from './pages/manager/InventoryManagement';
-import ManagerReservations from './pages/manager/Reservations';
-import ManagerMenuManagement from './pages/manager/MenuManagement';
-import ManagerEmployees from './pages/manager/Employees';
-import ManagerCustomers from './pages/manager/Customers';
-import ManagerSuppliers from './pages/manager/Suppliers';
-import ManagerReports from './pages/manager/Reports';
-import ManagerSalesAndRevenue from './pages/manager/SalesAndRevenue';
-import ManagerAnalytics from './pages/manager/Analytics';
-import ManagerSettings from './pages/manager/Settings';
-import ManagerActivityLog from './pages/manager/ActivityLog';
 
 // --- WAITER PAGES ---
-import WaiterDashboard from './pages/waiter/Dashboard';
-import WaiterTables from './pages/waiter/MyTables';
-import WaiterNewOrder from './pages/waiter/NewOrder';
-import WaiterOrders from './pages/waiter/Orders';
-import WaiterOrderHistory from './pages/waiter/OrderHistory';
-import WaiterTablesGrid from './pages/waiter/Tables';
-import WaiterReservations from './pages/waiter/Reservations';
-import WaiterCustomers from './pages/waiter/Customers';
-import WaiterCustomerRequests from './pages/waiter/CustomerRequests';
-import WaiterNotifications from './pages/waiter/Notifications';
-import WaiterProfile from './pages/waiter/Profile';
-import WaiterSettings from './pages/waiter/Settings';
 
 // --- CUSTOMER PAGES ---
 import Home from './pages/customer/Home';
-import BrowseMenu from './pages/customer/BrowseMenu';
-import Categories from './pages/customer/Categories';
-import OffersAndDeals from './pages/customer/OffersAndDeals';
-import MyOrders from './pages/customer/MyOrders';
-import Favorites from './pages/customer/Favorites';
-import TrackOrder from './pages/customer/TrackOrder';
-import Profile from './pages/customer/Profile';
-import AddressBook from './pages/customer/AddressBook';
-import HelpSupport from './pages/customer/HelpSupport';
-import Cart from './pages/customer/Cart';
-import Checkout from './pages/customer/Checkout';
+
+// --- CODE-SPLIT PAGES (each is downloaded the first time it is opened) ---
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
+const UsersAndRoles = lazy(() => import('./pages/admin/UsersAndRoles'));
+const AdminMenuManagement = lazy(() => import('./pages/admin/MenuManagement'));
+const AdminTableManagement = lazy(() => import('./pages/admin/TableManagement'));
+const OrderManagement = lazy(() => import('./pages/admin/OrderManagement'));
+const ReservationManagement = lazy(() => import('./pages/admin/ReservationManagement'));
+const CustomerManagement = lazy(() => import('./pages/admin/CustomerManagement'));
+const EmployeeManagement = lazy(() => import('./pages/admin/EmployeeManagement'));
+const AdminInventoryManagement = lazy(() => import('./pages/admin/InventoryManagement'));
+const SupplierManagement = lazy(() => import('./pages/admin/SupplierManagement'));
+const DeliveryManagement = lazy(() => import('./pages/admin/DeliveryManagement'));
+const PaymentManagement = lazy(() => import('./pages/admin/PaymentManagement'));
+const ReportsAndAnalytics = lazy(() => import('./pages/admin/ReportsAndAnalytics'));
+const LogsAndActivity = lazy(() => import('./pages/admin/LogsAndActivity'));
+const Settings = lazy(() => import('./pages/admin/Settings'));
+const CashierDashboard = lazy(() => import('./pages/cashier/Dashboard'));
+const NewBill = lazy(() => import('./pages/cashier/NewBill'));
+const ActiveBills = lazy(() => import('./pages/cashier/ActiveBills'));
+const HoldBills = lazy(() => import('./pages/cashier/HoldBills'));
+const OrderHistory = lazy(() => import('./pages/cashier/OrderHistory'));
+const PaymentHistory = lazy(() => import('./pages/cashier/PaymentHistory'));
+const Refunds = lazy(() => import('./pages/cashier/Refunds'));
+const Receipts = lazy(() => import('./pages/cashier/Receipts'));
+const SalesSummary = lazy(() => import('./pages/cashier/SalesSummary'));
+const DailyCashReport = lazy(() => import('./pages/cashier/DailyCashReport'));
+const Customers = lazy(() => import('./pages/cashier/Customers'));
+const CashierSettings = lazy(() => import('./pages/cashier/Settings'));
+const KitchenDashboard = lazy(() => import('./pages/kitchen/Dashboard'));
+const IncomingOrders = lazy(() => import('./pages/kitchen/IncomingOrders'));
+const InProgressOrders = lazy(() => import('./pages/kitchen/InProgressOrders'));
+const ReadyToServe = lazy(() => import('./pages/kitchen/ReadyToServe'));
+const CompletedOrders = lazy(() => import('./pages/kitchen/CompletedOrders'));
+const Ingredients = lazy(() => import('./pages/kitchen/Ingredients'));
+const StockAlerts = lazy(() => import('./pages/kitchen/StockAlerts'));
+const KitchenReports = lazy(() => import('./pages/kitchen/KitchenReports'));
+const Performance = lazy(() => import('./pages/kitchen/Performance'));
+const KitchenSettings = lazy(() => import('./pages/kitchen/Settings'));
+const ManagerDashboard = lazy(() => import('./pages/manager/Dashboard'));
+const ManagerOrders = lazy(() => import('./pages/manager/Orders'));
+const ManagerTableManagement = lazy(() => import('./pages/manager/TableManagement'));
+const ManagerInventoryManagement = lazy(() => import('./pages/manager/InventoryManagement'));
+const ManagerReservations = lazy(() => import('./pages/manager/Reservations'));
+const ManagerMenuManagement = lazy(() => import('./pages/manager/MenuManagement'));
+const ManagerEmployees = lazy(() => import('./pages/manager/Employees'));
+const ManagerCustomers = lazy(() => import('./pages/manager/Customers'));
+const ManagerSuppliers = lazy(() => import('./pages/manager/Suppliers'));
+const ManagerReports = lazy(() => import('./pages/manager/Reports'));
+const ManagerSalesAndRevenue = lazy(() => import('./pages/manager/SalesAndRevenue'));
+const ManagerAnalytics = lazy(() => import('./pages/manager/Analytics'));
+const ManagerSettings = lazy(() => import('./pages/manager/Settings'));
+const ManagerActivityLog = lazy(() => import('./pages/manager/ActivityLog'));
+const WaiterDashboard = lazy(() => import('./pages/waiter/Dashboard'));
+const WaiterTables = lazy(() => import('./pages/waiter/MyTables'));
+const WaiterNewOrder = lazy(() => import('./pages/waiter/NewOrder'));
+const WaiterOrders = lazy(() => import('./pages/waiter/Orders'));
+const WaiterOrderHistory = lazy(() => import('./pages/waiter/OrderHistory'));
+const WaiterTablesGrid = lazy(() => import('./pages/waiter/Tables'));
+const WaiterReservations = lazy(() => import('./pages/waiter/Reservations'));
+const WaiterCustomers = lazy(() => import('./pages/waiter/Customers'));
+const WaiterCustomerRequests = lazy(() => import('./pages/waiter/CustomerRequests'));
+const WaiterNotifications = lazy(() => import('./pages/waiter/Notifications'));
+const WaiterProfile = lazy(() => import('./pages/waiter/Profile'));
+const WaiterSettings = lazy(() => import('./pages/waiter/Settings'));
+const BrowseMenu = lazy(() => import('./pages/customer/BrowseMenu'));
+const Categories = lazy(() => import('./pages/customer/Categories'));
+const OffersAndDeals = lazy(() => import('./pages/customer/OffersAndDeals'));
+const MyOrders = lazy(() => import('./pages/customer/MyOrders'));
+const Favorites = lazy(() => import('./pages/customer/Favorites'));
+const TrackOrder = lazy(() => import('./pages/customer/TrackOrder'));
+const Profile = lazy(() => import('./pages/customer/Profile'));
+const AddressBook = lazy(() => import('./pages/customer/AddressBook'));
+const HelpSupport = lazy(() => import('./pages/customer/HelpSupport'));
+const Cart = lazy(() => import('./pages/customer/Cart'));
+const Checkout = lazy(() => import('./pages/customer/Checkout'));
 
 export default function App() {
   return (
@@ -123,6 +127,8 @@ export default function App() {
                 v7_relativeSplatPath: true,
               }}
             >
+              <ErrorBoundary>
+              <Suspense fallback={<PageLoader fullScreen />}>
               <Routes>
                 {/* 1A. ROOT CUSTOMER ROUTES */}
                 <Route path="/" element={<CustomerLayout />}>
@@ -288,6 +294,8 @@ export default function App() {
                 {/* Catch-all unknown routes redirect to Home */}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
+              </ErrorBoundary>
             </BrowserRouter>
           </CartProvider>
         </NotificationProvider>

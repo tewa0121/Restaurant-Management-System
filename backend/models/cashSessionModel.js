@@ -76,6 +76,7 @@ const CashSessionModel = {
       `SELECT COALESCE(SUM(p.amount), 0) AS total, COUNT(p.id) AS count
        FROM cash_sessions s
        JOIN payments p ON p.received_by = s.cashier_id AND p.payment_method = 'cash'
+         AND p.payment_status IN ('completed', 'refunded')
          AND p.paid_at >= s.opened_at AND p.paid_at <= COALESCE(s.closed_at, NOW())
        WHERE s.id = ?`,
       [sessionId]
@@ -100,7 +101,8 @@ const CashSessionModel = {
     const [rows] = await exec(conn).query(
       `SELECT p.payment_method, COALESCE(SUM(p.amount), 0) AS total, COUNT(p.id) AS count
        FROM cash_sessions s
-       JOIN payments p ON p.received_by = s.cashier_id AND p.paid_at >= s.opened_at AND p.paid_at <= COALESCE(s.closed_at, NOW())
+       JOIN payments p ON p.received_by = s.cashier_id AND p.payment_status IN ('completed', 'refunded')
+         AND p.paid_at >= s.opened_at AND p.paid_at <= COALESCE(s.closed_at, NOW())
        WHERE s.id = ?
        GROUP BY p.payment_method
        ORDER BY p.payment_method`,

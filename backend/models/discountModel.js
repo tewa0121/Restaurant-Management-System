@@ -107,6 +107,16 @@ const DiscountModel = {
     return Number(row.total) > 0;
   },
 
+  // Returns true only if a use was available and has been taken.
+  async claimUse(id, conn) {
+    const [result] = await exec(conn).query(
+      `UPDATE discounts SET used_count = used_count + 1
+       WHERE id = ? AND (usage_limit IS NULL OR usage_limit = 0 OR used_count < usage_limit)`,
+      [id]
+    );
+    return result.affectedRows === 1;
+  },
+
   async adjustUsed(id, delta, conn) {
     await exec(conn).query(
       'UPDATE discounts SET used_count = CASE WHEN used_count + ? < 0 THEN 0 ELSE used_count + ? END WHERE id = ?',

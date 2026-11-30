@@ -1,302 +1,308 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  ArrowRight, 
-  Heart, 
-  Plus, 
-  Minus, 
-  Trash2, 
-  ShoppingBag, 
-  X,
-  Truck, 
-  ShieldCheck, 
-  Headphones, 
-  Award
-} from 'lucide-react';
+import { ArrowRight, Plus, ShoppingBag, Clock, MapPin, Phone, RefreshCw } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
-import menuService from '../../services/menuService';
-import { resolveImageSrc } from '../../utils/menuImages';
+import { useNotification } from '../../hooks/useNotification';
+import { menuService } from '../../services/menuService';
+import { settingsService } from '../../services/settingsService';
+import { resolveImageSrc, PLACEHOLDER_IMAGES } from '../../utils/menuImages';
+import { iconFor } from '../../utils/categoryIcons';
 import { PATHS } from '../../utils/paths';
+
+const FEATURED_COUNT = 8;
+
+// "08:00:00" -> "08:00"
+const trimTime = (value) => String(value || '').slice(0, 5);
+
+const stableIndex = (item) => Number(item?.id) || 0;
+const fallbackFor = (item) => PLACEHOLDER_IMAGES[stableIndex(item) % PLACEHOLDER_IMAGES.length];
 
 export default function CustomerHome() {
   const navigate = useNavigate();
-  const { cart, addToCart, removeFromCart, updateQuantity, subtotal, formatMoney } = useCart();
+  const { cart, addToCart, formatMoney } = useCart();
+  const { showNotification } = useNotification();
 
-  // Drawer state
-  const [isCartOpen, setIsCartOpen] = useState(false);
-
-  const categories = [
-    { id: 'breakfast', label: 'Breakfast', icon: '🥞' },
-    { id: 'lunch', label: 'Lunch', icon: '🥗' },
-    { id: 'dinner', label: 'Dinner', icon: '🍖' },
-    { id: 'appetizers', label: 'Appetizers', icon: '🧆' },
-    { id: 'drinks', label: 'Drinks', icon: '🍹' },
-    { id: 'desserts', label: 'Desserts', icon: '🍰' },
-    { id: 'salads', label: 'Salads', icon: '🥗' },
-  ];
-
-  // Popular dishes come from the real menu so every item added here has a valid server id.
-  const [popularDishes, setPopularDishes] = useState([]);
+  const mounted = useRef(true);
+  const [info, setInfo] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [dishes, setDishes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await menuService.getMenuItems({ limit: 20 });
-        const list = Array.isArray(res) ? res : res?.items || res?.data || [];
-        const dishes = list
-          .filter((item) => item.isAvailable !== false && item.available !== false)
-          .slice(0, 5)
-          .map((item, idx) => ({
-            id: item.id,
-            name: item.name,
-            price: Number(item.price) || 0,
-            image: resolveImageSrc(item, idx),
-          }));
-        if (!cancelled) setPopularDishes(dishes);
-      } catch {
-        if (!cancelled) setPopularDishes([]);
-      }
-    })();
+    mounted.current = true;
     return () => {
-      cancelled = true;
+      mounted.current = false;
     };
   }, []);
 
-  const totalItemsCount = cart.reduce((sum, item) => sum + item.qty, 0);
+  const loadHome = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    const [itemsRes, catRes, infoRes] = await Promise.allSettled([
+      menuService.getMenuItems({ limit: 30 }),
+      menuService.getCategories(),
+      settingsService.getPublicSettings(),
+    ]);
+    if (!mounted.current) return;
+
+    if (itemsRes.status === 'fulfilled') {
+      const list = Array.isArray(itemsRes.value) ? itemsRes.value : [];
+      setDishes(
+        list
+          .filter((item) => item.isAvailable !== false && item.available !== false)
+          .slice(0, FEATURED_COUNT)
+      );
+    } else {
+      setDishes([]);
+      setError(itemsRes.reason?.message || 'Could not load the menu.');
+    }
+
+    // Categories and restaurant details are nice to have; the page works without them.
+    setCategories(catRes.status === 'fulfilled' && Array.isArray(catRes.value) ? catRes.value : []);
+    setInfo(infoRes.status === 'fulfilled' ? infoRes.value : null);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    loadHome();
+  }, [loadHome]);
+
+  const cartCount = cart.reduce((sum, item) => sum + (Number(item.qty ?? item.quantity ?? 1) || 1), 0);
+
+  const visibleCategories = categories
+    .filter((cat) => cat.isActive !== false && (Number(cat.itemCount ?? cat.available_items) || 0) > 0)
+    .sort((a, b) => (Number(a.displayOrder) || 0) - (Number(b.displayOrder) || 0))
+    .slice(0, 8);
+
+  const handleAdd = (dish) => {
+    addToCart({
+      id: dish.id,
+      name: dish.name,
+      price: Number(dish.price) || 0,
+      image: resolveImageSrc(dish, stableIndex(dish)),
+      quantity: 1,
+    });
+    showNotification(`${dish.name} added to your cart.`, 'success');
+  };
+
+  const restaurantName = info?.restaurantName;
+  const hours =
+    info?.openingTime && info?.closingTime ? `${trimTime(info.openingTime)} – ${trimTime(info.closingTime)}` : '';
+  const contactCards = [
+    { icon: Clock, title: 'Opening hours', value: hours },
+    { icon: MapPin, title: 'Visit us', value: info?.address },
+    { icon: Phone, title: 'Call us', value: info?.phone, href: info?.phone ? `tel:${info.phone}` : null },
+  ].filter((card) => card.value);
 
   return (
-    <div className="p-6 space-y-8 max-w-[1700px] mx-auto relative font-sans text-gray-900 dark:text-white">
-      
-      {/* 1. TOP HEADER ACTION */}
-      <div className="flex justify-between items-center pb-2 border-b border-gray-100 dark:border-gray-800">
-        <div>
-          <h1 className="text-xl font-extrabold">Welcome to RestoDelight</h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Order fresh & delicious food directly to your doorstep</p>
+    <div className="p-4 sm:p-6 space-y-8 max-w-[1400px] mx-auto relative font-sans text-gray-900 dark:text-white">
+      {/* Hero */}
+      <section className="relative bg-[#0D1813] text-white rounded-3xl p-6 sm:p-10 overflow-hidden shadow-sm min-h-[220px] flex items-center">
+        <div
+          aria-hidden="true"
+          className="absolute -right-16 -top-16 w-72 h-72 rounded-full bg-emerald-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute right-10 bottom-[-4rem] w-56 h-56 rounded-full bg-amber-400/10 blur-3xl"
+        />
+        <div className="relative z-10 max-w-lg space-y-3">
+          <p className="text-sm font-semibold text-emerald-400">
+            {restaurantName ? `Welcome to ${restaurantName}` : 'Welcome'}
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-black leading-tight">
+            Fresh food, ordered <span className="text-emerald-400">your way</span>
+          </h1>
+          <p className="text-sm sm:text-base text-gray-300">
+            Browse the menu, pick your favorites and order for pickup or delivery.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => navigate(PATHS.menu)}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl text-sm font-bold transition-all flex items-center gap-2 cursor-pointer"
+            >
+              Order now <ArrowRight size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(PATHS.offers)}
+              className="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-5 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer"
+            >
+              View offers
+            </button>
+          </div>
         </div>
+      </section>
 
-        {/* 'MY CART' TOP TRIGGER */}
-        <button
-          onClick={() => setIsCartOpen(true)}
-          className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2.5 cursor-pointer shadow-xs"
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-sm font-semibold"
         >
-          <ShoppingBag size={16} />
-          <span>My Cart</span>
-          <span className="bg-white text-emerald-600 text-[10px] font-black px-2 py-0.5 rounded-full shadow-inner">
-            {totalItemsCount}
-          </span>
-        </button>
-      </div>
-
-      {/* 2. FLOATING 'MY CART' BUTTON */}
-      <button
-        onClick={() => setIsCartOpen(true)}
-        className="fixed right-6 bottom-6 z-40 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-3 transition-all cursor-pointer group"
-        title="Open My Cart"
-      >
-        <ShoppingBag size={20} />
-        <span className="font-extrabold text-xs">My Cart</span>
-        <span className="bg-white text-emerald-600 text-xs font-black px-2.5 py-0.5 rounded-full shadow-inner">
-          {totalItemsCount}
-        </span>
-      </button>
-
-      {/* 3. MAIN CONTENT FEED */}
-      <div className="space-y-8">
-        
-        {/* Promo Banner */}
-        <div className="relative bg-[#0D1813] text-white rounded-3xl p-8 overflow-hidden shadow-sm flex items-center min-h-[220px]">
-          <div className="relative z-10 max-w-xs space-y-3">
-            <h2 className="text-2xl sm:text-3xl font-black leading-tight">
-              Delicious food, delivered <span className="text-emerald-400">to you</span>
-            </h2>
-            <p className="text-xs text-gray-300">Order your favorite meals from our wide range of tasty dishes.</p>
-            <div className="flex items-center gap-3 pt-2">
-              <button onClick={() => navigate(PATHS.menu)} className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs">
-                Order Now <ArrowRight size={14} />
-              </button>
-              <button className="bg-white/10 hover:bg-white/20 text-white border border-white/20 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer">
-                View Offers
-              </button>
-            </div>
-          </div>
-
-          <img
-            src="/assets/food-placeholders/food-banner-bowl.png"
-            alt="Food Bowl Banner"
-            className="absolute right-0 top-1/2 -translate-y-1/2 w-80 h-80 object-cover rounded-full opacity-95 hidden sm:block transform translate-x-8"
-            onError={(e) => { e.target.style.display = 'none'; }}
-          />
-        </div>
-
-        {/* Categories */}
-        <div className="space-y-3">
-          <div className="flex justify-between items-center">
-            <h3 className="font-extrabold text-sm text-gray-900 dark:text-white">Categories</h3>
-            <button type="button" onClick={() => navigate(PATHS.menu)} className="text-xs font-bold text-emerald-600 hover:underline cursor-pointer">View All</button>
-          </div>
-
-          <div className="grid grid-cols-3 sm:grid-cols-7 gap-3">
-            {categories.map((cat) => (
-              <div
-                key={cat.id}
-                className="bg-white dark:bg-[#0B1426] border border-gray-100 dark:border-gray-800 rounded-2xl p-3 text-center space-y-2 hover:shadow-xs transition-shadow cursor-pointer group"
-              >
-                <div className="w-12 h-12 mx-auto bg-amber-50/80 dark:bg-gray-800 rounded-2xl flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
-                  {cat.icon}
-                </div>
-                <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300 block truncate">{cat.label}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Popular Dishes */}
-        <div className="space-y-3">
-          <div className="flex justify-between items-center">
-            <h3 className="font-extrabold text-sm text-gray-900 dark:text-white">Popular Dishes</h3>
-            <button className="text-xs font-bold text-emerald-600 hover:underline cursor-pointer">View All</button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {popularDishes.length === 0 && (
-              <p className="col-span-full text-xs text-gray-400 py-6 text-center">The menu is loading or not available right now.</p>
-            )}
-            {popularDishes.map((dish) => (
-              <div key={dish.id} className="bg-white dark:bg-[#0B1426] border border-gray-100 dark:border-gray-800 rounded-2xl p-3.5 shadow-2xs space-y-3 relative group">
-                <button className="absolute top-4 right-4 p-1.5 bg-white/80 dark:bg-gray-800/80 rounded-full text-gray-400 hover:text-rose-500 transition-colors z-10 cursor-pointer">
-                  <Heart size={14} />
-                </button>
-
-                <img
-                  src={dish.image}
-                  alt={dish.name}
-                  className="w-full h-32 object-cover rounded-xl bg-gray-50"
-                  onError={(e) => { e.target.src = '/assets/food-placeholders/food-burger.png'; }}
-                />
-
-                <div>
-                  <h4 className="font-bold text-xs text-gray-900 dark:text-white truncate">{dish.name}</h4>
-                </div>
-
-                <div className="flex items-center justify-between pt-1">
-                  <span className="font-black text-sm text-gray-900 dark:text-white">{formatMoney(dish.price)}</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      addToCart({ id: dish.id, name: dish.name, price: Number(dish.price), image: dish.image });
-                    }}
-                    className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1 shadow-2xs"
-                  >
-                    <span>Add</span> <Plus size={12} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Value Proposition Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-white dark:bg-[#0B1426] border border-gray-100 dark:border-gray-800 rounded-2xl p-4 text-xs">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 rounded-xl"><Truck size={18} /></div>
-            <div><h5 className="font-extrabold text-gray-900 dark:text-white">Fast Delivery</h5><p className="text-[10px] text-gray-400">Get your orders delivered fast</p></div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 rounded-xl"><ShieldCheck size={18} /></div>
-            <div><h5 className="font-extrabold text-gray-900 dark:text-white">Secure Payment</h5><p className="text-[10px] text-gray-400">100% secure payment methods</p></div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 rounded-xl"><Headphones size={18} /></div>
-            <div><h5 className="font-extrabold text-gray-900 dark:text-white">24/7 Support</h5><p className="text-[10px] text-gray-400">We're here to help you anytime</p></div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 rounded-xl"><Award size={18} /></div>
-            <div><h5 className="font-extrabold text-gray-900 dark:text-white">Best Quality</h5><p className="text-[10px] text-gray-400">Fresh ingredients & hygienic cooking</p></div>
-          </div>
-        </div>
-
-      </div>
-
-      {/* 4. SLIDING 'MY CART' DRAWER */}
-      {isCartOpen && (
-        <div className="fixed inset-0 z-50 overflow-hidden">
-          <div 
-            className="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
-            onClick={() => setIsCartOpen(false)}
-          ></div>
-
-          <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-            <div className="w-screen max-w-md bg-white dark:bg-[#0B1426] border-l border-gray-100 dark:border-gray-800 shadow-2xl p-6 flex flex-col justify-between overflow-y-auto">
-              
-              <div className="space-y-4">
-                {/* Drawer Header */}
-                <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-gray-800">
-                  <h3 className="font-extrabold text-sm text-gray-900 dark:text-white flex items-center gap-2">
-                    <ShoppingBag size={18} className="text-emerald-600" /> MY CART
-                    <span className="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">{totalItemsCount} items</span>
-                  </h3>
-                  <button onClick={() => setIsCartOpen(false)} className="p-1 rounded-lg text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer">
-                    <X size={18} />
-                  </button>
-                </div>
-
-                {/* Items List */}
-                <div className="space-y-3 max-h-48 overflow-y-auto divide-y divide-gray-50 dark:divide-gray-800 pr-1">
-                  {cart.length === 0 ? (
-                    <p className="text-xs text-gray-400 py-6 text-center">Your cart is empty. Add food items to proceed!</p>
-                  ) : (
-                    cart.map((item) => (
-                      <div key={item.id} className="pt-3 flex items-center gap-3">
-                        <img src={item.image || '/assets/food-placeholders/food-burger.png'} alt={item.name} className="w-12 h-12 rounded-xl object-cover shrink-0 bg-gray-50" />
-                        <div className="flex-1 min-w-0">
-                          <h5 className="font-bold text-xs text-gray-900 dark:text-white truncate">{item.name}</h5>
-                          <span className="font-black text-xs text-emerald-600 block">{formatMoney(item.price * item.qty)}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 bg-gray-50 dark:bg-gray-800 p-1 rounded-xl">
-                          <button onClick={() => updateQuantity(item.id, item.qty - 1)} className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg text-gray-600 dark:text-gray-300"><Minus size={10} /></button>
-                          <span className="text-xs font-bold px-1">{item.qty}</span>
-                          <button onClick={() => updateQuantity(item.id, item.qty + 1)} className="p-1 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg text-gray-600 dark:text-gray-300"><Plus size={10} /></button>
-                        </div>
-                        <button onClick={() => removeFromCart(item.id)} className="text-gray-400 hover:text-rose-500 cursor-pointer"><Trash2 size={14} /></button>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-
-              </div>
-
-              {/* Bottom: subtotal + go to the real checkout (server calculates tax, delivery and promo) */}
-              <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-gray-800 mt-4">
-                <div className="space-y-1.5 text-xs">
-                  <div className="flex justify-between text-sm font-black text-gray-900 dark:text-white">
-                    <span>Subtotal</span>
-                    <span className="text-emerald-600">{formatMoney(subtotal)}</span>
-                  </div>
-                  <p className="text-[10px] text-gray-400">Tax, delivery and promo codes are calculated at checkout.</p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsCartOpen(false);
-                    navigate(PATHS.checkout);
-                  }}
-                  disabled={cart.length === 0}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-200 dark:disabled:bg-gray-800 disabled:text-gray-400 text-white font-bold text-xs py-3 rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-not-allowed"
-                >
-                  <span>Proceed to checkout</span>
-                  <ArrowRight size={14} />
-                </button>
-              </div>
-
-            </div>
-          </div>
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={loadHome}
+            className="inline-flex items-center gap-1.5 font-bold underline cursor-pointer"
+          >
+            <RefreshCw size={14} /> Retry
+          </button>
         </div>
       )}
 
+      {/* Categories (real ones from the menu) */}
+      {visibleCategories.length > 0 && (
+        <section className="space-y-3" aria-labelledby="home-categories">
+          <div className="flex justify-between items-center">
+            <h2 id="home-categories" className="font-extrabold text-lg text-gray-900 dark:text-white">
+              Categories
+            </h2>
+            <button
+              type="button"
+              onClick={() => navigate(PATHS.categories)}
+              className="text-sm font-bold text-emerald-600 hover:underline cursor-pointer"
+            >
+              View all
+            </button>
+          </div>
 
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            {visibleCategories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => navigate(PATHS.menu, { state: { categoryName: cat.name } })}
+                className="bg-white dark:bg-[#0B1426] border border-gray-100 dark:border-gray-800 rounded-2xl p-3 text-center space-y-2 hover:shadow-md hover:border-emerald-200 transition-all cursor-pointer group"
+              >
+                <div
+                  aria-hidden="true"
+                  className="w-12 h-12 mx-auto bg-amber-50/80 dark:bg-gray-800 rounded-2xl flex items-center justify-center text-xl group-hover:scale-105 transition-transform"
+                >
+                  {iconFor(cat.name)}
+                </div>
+                <span className="text-sm font-bold text-gray-700 dark:text-gray-300 block truncate">{cat.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Featured dishes */}
+      <section className="space-y-3" aria-labelledby="home-featured">
+        <div className="flex justify-between items-center">
+          <h2 id="home-featured" className="font-extrabold text-lg text-gray-900 dark:text-white">
+            Featured dishes
+          </h2>
+          <button
+            type="button"
+            onClick={() => navigate(PATHS.menu)}
+            className="text-sm font-bold text-emerald-600 hover:underline cursor-pointer"
+          >
+            View full menu
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4" aria-busy="true">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="bg-white dark:bg-[#0B1426] border border-gray-100 dark:border-gray-800 rounded-2xl p-3.5 animate-pulse space-y-3"
+              >
+                <div className="h-36 bg-gray-100 dark:bg-gray-800 rounded-xl" />
+                <div className="h-4 bg-gray-100 dark:bg-gray-800 rounded w-2/3" />
+                <div className="h-4 bg-gray-100 dark:bg-gray-800 rounded w-1/3" />
+              </div>
+            ))}
+          </div>
+        ) : dishes.length === 0 ? (
+          <p className="text-sm text-gray-500 dark:text-gray-400 py-8 text-center bg-white dark:bg-[#0B1426] border border-gray-100 dark:border-gray-800 rounded-2xl">
+            {error ? 'The menu could not be loaded.' : 'No dishes are available right now. Please check back soon.'}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            {dishes.map((dish) => (
+              <div
+                key={dish.id}
+                className="bg-white dark:bg-[#0B1426] border border-gray-100 dark:border-gray-800 rounded-2xl p-3.5 shadow-sm space-y-3 flex flex-col"
+              >
+                <button
+                  type="button"
+                  onClick={() => navigate(PATHS.menu)}
+                  aria-label={`See ${dish.name} on the menu`}
+                  className="block cursor-pointer"
+                >
+                  <img
+                    src={resolveImageSrc(dish, stableIndex(dish))}
+                    alt={dish.name}
+                    className="w-full h-36 object-cover rounded-xl bg-gray-50 dark:bg-gray-800"
+                    onError={(e) => {
+                      const fb = fallbackFor(dish);
+                      if (!e.currentTarget.src.endsWith(fb)) e.currentTarget.src = fb;
+                    }}
+                  />
+                </button>
+
+                <h3 className="font-bold text-base text-gray-900 dark:text-white break-words">{dish.name}</h3>
+
+                <div className="flex items-center justify-between pt-1 mt-auto">
+                  <span className="font-black text-base text-gray-900 dark:text-white">{formatMoney(dish.price)}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleAdd(dish)}
+                    className="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-1"
+                  >
+                    <span>Add</span> <Plus size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Real restaurant details from the settings */}
+      {contactCards.length > 0 && (
+        <section
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white dark:bg-[#0B1426] border border-gray-100 dark:border-gray-800 rounded-2xl p-5"
+          aria-label="Restaurant information"
+        >
+          {contactCards.map(({ icon: Icon, title, value, href }) => (
+            <div key={title} className="flex items-start gap-3">
+              <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 rounded-xl shrink-0">
+                <Icon size={20} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="font-extrabold text-sm text-gray-900 dark:text-white">{title}</h3>
+                {href ? (
+                  <a href={href} className="text-sm text-emerald-600 hover:underline break-words">
+                    {value}
+                  </a>
+                ) : (
+                  <p className="text-sm text-gray-500 dark:text-gray-400 break-words">{value}</p>
+                )}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {/* One floating shortcut to the cart page (only when there is something in it) */}
+      {cartCount > 0 && (
+        <button
+          type="button"
+          onClick={() => navigate(PATHS.cart)}
+          className="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-40 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3.5 rounded-full shadow-2xl flex items-center gap-3 transition-all cursor-pointer"
+        >
+          <ShoppingBag size={20} />
+          <span className="font-extrabold text-sm">View cart</span>
+          <span className="bg-white text-emerald-600 text-sm font-black px-2.5 py-0.5 rounded-full">
+            {cartCount}
+          </span>
+        </button>
+      )}
     </div>
   );
 }

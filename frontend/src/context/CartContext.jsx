@@ -18,10 +18,40 @@ export const useCart = () => {
 };
 
 const DEFAULT_SETTINGS = { currency: 'ETB', taxRate: 15, deliveryFee: 0 };
+const MAX_NOTE_LENGTH = 500;
 
 const toNumber = (value, fallback = 0) => {
   const n = Number(value);
   return Number.isFinite(n) ? n : fallback;
+};
+
+const cleanNote = (value) => String(value ?? '').trim().slice(0, MAX_NOTE_LENGTH);
+
+// One cart line = one menu item + one special-instruction note.
+// Same dish with a different note becomes a separate line.
+const makeLineId = (id, note) => `${id}::${cleanNote(note).toLowerCase()}`;
+
+const normalizeLine = (item) => {
+  const note = cleanNote(item.specialInstructions ?? item.notes);
+  const qty = Math.max(1, Number(item.qty ?? item.quantity ?? 1) || 1);
+  const { notes, ...rest } = item; // eslint-disable-line no-unused-vars
+  return {
+    ...rest,
+    price: Number(item.price ?? 0) || 0,
+    specialInstructions: note || undefined,
+    lineId: makeLineId(item.id, note),
+    qty,
+    quantity: qty,
+  };
+};
+
+// Accepts a lineId (preferred) or a plain menu item id (older callers).
+// With a plain id, the first line of that dish is used.
+const resolveLineId = (list, key) => {
+  const exact = list.find((line) => line.lineId === String(key));
+  if (exact) return exact.lineId;
+  const byId = list.find((line) => String(line.id) === String(key));
+  return byId ? byId.lineId : null;
 };
 
 export const CartProvider = ({ children }) => {
@@ -32,7 +62,9 @@ export const CartProvider = ({ children }) => {
       if (!Array.isArray(parsed)) return [];
       // keep only real menu items (numeric database ids); older builds could
       // have saved sample items with ids like "overview-1"
-      return parsed.filter((i) => Number.isInteger(Number(i?.id)) && Number(i.id) >= 1);
+      return parsed
+        .filter((i) => Number.isInteger(Number(i?.id)) && Number(i.id) >= 1)
+        .map(normalizeLine);
     } catch (e) {
       return [];
     }
@@ -71,53 +103,44 @@ export const CartProvider = ({ children }) => {
   }, [cart]);
 
   const addToCart = (item) => {
-    const qtyToAdd = Math.max(1, Number(item.quantity ?? item.qty ?? 1) || 1);
-    const unitPrice = Number(item.price ?? 0) || 0;
+    const incoming = normalizeLine(item);
 
     setCart((prevCart) => {
-      const existingItem = prevCart.find((i) => String(i.id) === String(item.id));
-      if (existingItem) {
-        return prevCart.map((i) =>
-          String(i.id) === String(item.id)
-            ? {
-                ...i,
-                price: unitPrice,
-                qty: (Number(i.qty ?? i.quantity ?? 1) || 1) + qtyToAdd,
-                quantity: (Number(i.qty ?? i.quantity ?? 1) || 1) + qtyToAdd,
-              }
-            : i
+      const existing = prevCart.find((line) => line.lineId === incoming.lineId);
+      if (existing) {
+        const nextQty = Math.min(99, existing.qty + incoming.qty);
+        return prevCart.map((line) =>
+          line.lineId === incoming.lineId
+            ? { ...line, price: incoming.price, qty: nextQty, quantity: nextQty }
+            : line
         );
       }
-      return [
-        ...prevCart,
-        {
-          ...item,
-          price: unitPrice,
-          qty: qtyToAdd,
-          quantity: qtyToAdd,
-        },
-      ];
+      return [...prevCart, incoming];
     });
   };
 
-  const removeFromCart = (id) => {
-    setCart((prevCart) => prevCart.filter((item) => String(item.id) !== String(id)));
+  const removeFromCart = (key) => {
+    setCart((prevCart) => {
+      const target = resolveLineId(prevCart, key);
+      return target ? prevCart.filter((line) => line.lineId !== target) : prevCart;
+    });
   };
 
   // newQty is the NEW absolute quantity (not a +1 / -1 change).
-  const updateQuantity = (id, newQty) => {
+  const updateQuantity = (key, newQty) => {
     const numericQty = Number(newQty) || 0;
     if (numericQty <= 0) {
-      removeFromCart(id);
+      removeFromCart(key);
       return;
     }
-    setCart((prevCart) =>
-      prevCart.map((item) =>
-        String(item.id) === String(id)
-          ? { ...item, qty: numericQty, quantity: numericQty }
-          : item
-      )
-    );
+    const qty = Math.min(99, numericQty);
+    setCart((prevCart) => {
+      const target = resolveLineId(prevCart, key);
+      if (!target) return prevCart;
+      return prevCart.map((line) =>
+        line.lineId === target ? { ...line, qty, quantity: qty } : line
+      );
+    });
   };
 
   const clearCart = () => setCart([]);

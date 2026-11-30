@@ -50,12 +50,17 @@ export default function Checkout() {
   const [submitError, setSubmitError] = useState('');
 
   // What the backend expects. Prices are NOT sent: the server prices every line itself.
+  // Each cart line keeps its own special-instruction note.
   const items = useMemo(
     () =>
-      cart.map((item) => ({
-        menuItemId: Number(item.id),
-        quantity: Number(item.qty ?? item.quantity ?? 1) || 1,
-      })),
+      cart.map((item) => {
+        const note = String(item.specialInstructions || '').trim();
+        return {
+          menuItemId: Number(item.id),
+          quantity: Number(item.qty ?? item.quantity ?? 1) || 1,
+          ...(note ? { specialInstructions: note } : {}),
+        };
+      }),
     [cart]
   );
   const hasOutdatedItems = items.some((item) => !Number.isInteger(item.menuItemId) || item.menuItemId < 1);
@@ -311,9 +316,12 @@ export default function Checkout() {
                 <p className="text-sm text-gray-500 dark:text-gray-400">Your cart is empty.</p>
               ) : (
                 cart.map((item) => (
-                  <div key={item.id} className="flex justify-between gap-3 text-sm">
+                  <div key={item.lineId || item.id} className="flex justify-between gap-3 text-sm">
                     <span className="text-gray-600 dark:text-gray-300 min-w-0 break-words">
                       {item.qty ?? item.quantity}x {item.name}
+                      {item.specialInstructions && (
+                        <span className="block text-xs text-gray-400">Note: {item.specialInstructions}</span>
+                      )}
                     </span>
                     <span className="font-medium text-gray-900 dark:text-white shrink-0">
                       {formatMoney((Number(item.price) || 0) * (Number(item.qty ?? item.quantity) || 1))}

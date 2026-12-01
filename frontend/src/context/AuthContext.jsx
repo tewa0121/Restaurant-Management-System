@@ -15,6 +15,8 @@ const STORAGE_KEYS = {
   token: 'token',
 };
 
+const LOGOUT_WAIT_MS = 2500;
+
 const safeGetItem = (storage, key) => {
   try {
     return storage.getItem(key);
@@ -127,11 +129,22 @@ export const AuthProvider = ({ children }) => {
     [persistAuthState]
   );
 
-  const logout = useCallback(() => {
-    clearAllAuthStorage();
-    setUser(null);
-    setToken(null);
-    Promise.resolve(authService.logoutRequest?.()).catch(() => {});
+  // Tell the server first (while the token is still stored) so the session is revoked
+  // on the backend, then forget it locally. The wait is capped so a slow network can
+  // never keep the person signed in on this device.
+  const logout = useCallback(async () => {
+    try {
+      await Promise.race([
+        Promise.resolve(authService.logoutRequest?.()),
+        new Promise((resolve) => setTimeout(resolve, LOGOUT_WAIT_MS)),
+      ]);
+    } catch {
+      // the local sign-out below must happen even if the request failed
+    } finally {
+      clearAllAuthStorage();
+      setUser(null);
+      setToken(null);
+    }
   }, []);
 
   useEffect(() => {
@@ -147,11 +160,25 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
+  // The API clients fire "auth:expired" when the server says the session is over
+  // (expired or revoked token). Drop the signed-in state so the UI follows:
+  // protected pages send staff to the sign-in page right away.
+  useEffect(() => {
+    const handleExpired = () => {
+      clearAllAuthStorage();
+      setUser(null);
+      setToken(null);
+    };
+
+    window.addEventListener('auth:expired', handleExpired);
+    return () => window.removeEventListener('auth:expired', handleExpired);
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
       token,
-      isAuthenticated: Boolean(token || user),
+      isAuthenticated: Boolean(token),
       login,
       logout,
     }),

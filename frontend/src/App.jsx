@@ -114,6 +114,14 @@ const AddressBook = lazy(() => import('./pages/customer/AddressBook'));
 const HelpSupport = lazy(() => import('./pages/customer/HelpSupport'));
 const Cart = lazy(() => import('./pages/customer/Cart'));
 const Checkout = lazy(() => import('./pages/customer/Checkout'));
+const CustomerReservations = lazy(() => import('./pages/customer/Reservations'));
+
+// --- Pages shared by the admin and manager portals ---
+const RefundApprovals = lazy(() => import('./pages/shared/RefundApprovals'));
+const PromoCodes = lazy(() => import('./pages/shared/PromoCodes'));
+const Recipes = lazy(() => import('./pages/shared/Recipes'));
+const StockMovements = lazy(() => import('./pages/shared/StockMovements'));
+const PurchaseOrders = lazy(() => import('./pages/shared/PurchaseOrders'));
 
 export default function App() {
   return (
@@ -136,6 +144,7 @@ export default function App() {
                   <Route path="menu" element={<BrowseMenu />} />
                   <Route path="categories" element={<Categories />} />
                   <Route path="offers" element={<OffersAndDeals />} />
+                  <Route path="reservations" element={<CustomerReservations />} />
                   <Route path="orders" element={<MyOrders />} />
                   <Route path="favorites" element={<Favorites />} />
                   <Route path="track" element={<TrackOrder />} />
@@ -155,6 +164,7 @@ export default function App() {
                   <Route path="menu" element={<BrowseMenu />} />
                   <Route path="categories" element={<Categories />} />
                   <Route path="offers" element={<OffersAndDeals />} />
+                  <Route path="reservations" element={<CustomerReservations />} />
                   <Route path="orders" element={<MyOrders />} />
                   <Route path="favorites" element={<Favorites />} />
                   <Route path="track" element={<TrackOrder />} />
@@ -194,9 +204,14 @@ export default function App() {
                     <Route path="customer-management" element={<CustomerManagement />} />
                     <Route path="employee-management" element={<EmployeeManagement />} />
                     <Route path="inventory-management" element={<AdminInventoryManagement />} />
+                    <Route path="stock-movements" element={<StockMovements />} />
+                    <Route path="recipes" element={<Recipes />} />
                     <Route path="supplier-management" element={<SupplierManagement />} />
+                    <Route path="purchase-orders" element={<PurchaseOrders />} />
                     <Route path="delivery-management" element={<DeliveryManagement />} />
                     <Route path="payment-management" element={<PaymentManagement />} />
+                    <Route path="refund-approvals" element={<RefundApprovals />} />
+                    <Route path="promo-codes" element={<PromoCodes />} />
                     <Route path="reports-and-analytics" element={<ReportsAndAnalytics />} />
                     <Route path="logs-and-activity" element={<LogsAndActivity />} />
                     <Route path="notifications" element={<WaiterNotifications />} />
@@ -235,6 +250,7 @@ export default function App() {
                     <Route path="ready-to-serve" element={<ReadyToServe />} />
                     <Route path="completed-orders" element={<CompletedOrders />} />
                     <Route path="ingredients" element={<Ingredients />} />
+                    <Route path="stock-movements" element={<StockMovements />} />
                     <Route path="stock-alerts" element={<StockAlerts />} />
                     <Route path="reports" element={<KitchenReports />} />
                     <Route path="performance" element={<Performance />} />
@@ -258,11 +274,16 @@ export default function App() {
                       path="inventory-management"
                       element={<ManagerInventoryManagement />}
                     />
+                    <Route path="stock-movements" element={<StockMovements />} />
+                    <Route path="recipes" element={<Recipes />} />
                     <Route path="reservations" element={<ManagerReservations />} />
                     <Route path="menu-management" element={<ManagerMenuManagement />} />
                     <Route path="employees" element={<ManagerEmployees />} />
                     <Route path="customers" element={<ManagerCustomers />} />
                     <Route path="suppliers" element={<ManagerSuppliers />} />
+                    <Route path="purchase-orders" element={<PurchaseOrders />} />
+                    <Route path="refund-approvals" element={<RefundApprovals />} />
+                    <Route path="promo-codes" element={<PromoCodes />} />
                     <Route path="reports" element={<ManagerReports />} />
                     <Route path="sales-and-revenue" element={<ManagerSalesAndRevenue />} />
                     <Route path="analytics" element={<ManagerAnalytics />} />

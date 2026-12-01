@@ -7,6 +7,7 @@ import { ResponsiveSidebar, CustomerSidebarContent, StaffSidebarContent } from '
 import { CustomerHeader, PortalHeader } from './Headers';
 import { CustomerCartPanel } from './CustomerCartPanel';
 import { NotificationBell } from './NotificationBell';
+import { useRememberCustomerPage } from '../../utils/returnTo';
 
 // Re-exported so existing imports keep working.
 export {
@@ -24,6 +25,9 @@ export {
 export function CustomerLayout({ children, context }) {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // So a customer who has to sign in is brought back to the page they were on.
+  useRememberCustomerPage();
 
   return (
     <ThemeLayout>

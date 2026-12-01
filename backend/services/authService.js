@@ -25,6 +25,13 @@ const splitName = (fullName) => {
   return { firstName: parts[0], lastName: parts.slice(1).join(' ') };
 };
 
+// Where the password-reset link in the email points: APP_URL, else the first
+// CLIENT_URL entry (the frontend), else the Vite default.
+const frontendBaseUrl = () => {
+  const fromEnv = process.env.APP_URL || String(process.env.CLIENT_URL || '').split(',')[0].trim();
+  return (fromEnv || 'http://localhost:5173').replace(/\/+$/, '');
+};
+
 function buildUser(user, roles, employee, customer) {
   return {
     id: user.id,
@@ -207,14 +214,18 @@ const AuthService = {
     await UserModel.createResetToken({ userId: user.id, tokenHash: sha256(rawToken), ttlMinutes: resetTokenMinutes });
     logActivity({ userId: user.id, action: 'Password reset requested', activityType: 'auth', entityType: 'user', entityId: user.id });
 
-    const link = `${process.env.APP_URL || 'http://localhost:5173'}/reset-password?token=${rawToken}`;
+    const link = `${frontendBaseUrl()}/reset-password?token=${rawToken}`;
     sendMail({
       to: user.email,
       subject: 'Reset your password',
       html: `<p>Click the link below to reset your password (valid for ${resetTokenMinutes} minutes):</p><p><a href="${link}">${link}</a></p>`,
     }).catch((err) => console.error('Reset email failed:', err.message));
 
-    if (process.env.NODE_ENV !== 'production') return { ...generic, resetToken: rawToken };
+    // The token is only ever put in the response when a developer switches it on
+    // explicitly on a non-production machine. Otherwise anyone who knows an email
+    // address could reset that account's password.
+    const exposeToken = process.env.EXPOSE_RESET_TOKEN === 'true' && process.env.NODE_ENV !== 'production';
+    if (exposeToken) return { ...generic, resetToken: rawToken };
     return generic;
   },
 

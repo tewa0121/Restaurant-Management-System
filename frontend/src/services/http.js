@@ -4,6 +4,9 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 ).replace(/\/$/, '');
 
+// Same codes the fetch client (api.js) treats as "the session is over".
+const AUTH_ERROR_CODES = ['TOKEN_EXPIRED', 'SESSION_REVOKED', 'INVALID_TOKEN', 'NO_TOKEN'];
+
 const http = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
@@ -45,6 +48,7 @@ http.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error?.response?.status;
+    const code = error?.response?.data?.code;
     const reqUrl = error?.config?.url || '';
     const isAuthCall =
       reqUrl.includes('/auth/login') ||
@@ -52,16 +56,12 @@ http.interceptors.response.use(
       reqUrl.includes('/auth/forgot-password') ||
       reqUrl.includes('/auth/reset-password');
 
-    if (status === 401 && !isAuthCall) {
+    // The session is over: forget it and tell the app. AuthContext listens for this
+    // event, and ProtectedRoute then sends staff to the sign-in page. Customers stay
+    // on the public page, which shows a "sign in" message.
+    if (status === 401 && !isAuthCall && AUTH_ERROR_CODES.includes(code)) {
       clearStoredAuth();
       window.dispatchEvent(new Event('auth:expired'));
-      if (
-        !window.location.pathname.startsWith('/admin') &&
-        !window.location.pathname.startsWith('/login') &&
-        !window.location.pathname.startsWith('/signup')
-      ) {
-        window.location.href = '/admin';
-      }
     }
     return Promise.reject(error);
   }

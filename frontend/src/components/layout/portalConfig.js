@@ -3,7 +3,7 @@ import {
   Bell, CreditCard, CheckCircle2, LayoutDashboard, ChefHat, Receipt, Users,
   UtensilsCrossed, Settings as SettingsIcon, Calendar, UserCheck, UserCog, Boxes,
   Truck, BarChart3, History, DollarSign, FileText, AlertTriangle, CheckSquare,
-  RotateCcw, Printer, Plus, ClipboardList, ArrowLeftRight,
+  RotateCcw, Printer, Plus, ClipboardList, ArrowLeftRight, CalendarDays,
 } from 'lucide-react';
 
 // ==========================================
@@ -31,6 +31,7 @@ export const PORTALS = {
           { label: 'Reservation Management', icon: Calendar, path: '/admin/panel/reservation-management' },
           { label: 'Customer Management', icon: UserCheck, path: '/admin/panel/customer-management' },
           { label: 'Employee Management', icon: UserCog, path: '/admin/panel/employee-management' },
+          { label: 'Staff Schedule', icon: CalendarDays, path: '/admin/panel/staff-schedule' },
           { label: 'Inventory Management', icon: Boxes, path: '/admin/panel/inventory-management' },
           { label: 'Stock Movements', icon: ArrowLeftRight, path: '/admin/panel/stock-movements' },
           { label: 'Recipes', icon: BookOpen, path: '/admin/panel/recipes' },
@@ -94,6 +95,7 @@ export const PORTALS = {
       {
         title: 'OTHER',
         items: [
+          { label: 'My Shifts', icon: CalendarDays, path: '/cashier/my-shifts' },
           { label: 'Customers', icon: Users, path: '/cashier/customers' },
           { label: 'Settings', icon: SettingsIcon, path: '/cashier/settings' },
         ],
@@ -138,7 +140,10 @@ export const PORTALS = {
       },
       {
         title: 'OTHER',
-        items: [{ label: 'Settings', icon: SettingsIcon, path: '/kitchen/settings' }],
+        items: [
+          { label: 'My Shifts', icon: CalendarDays, path: '/kitchen/my-shifts' },
+          { label: 'Settings', icon: SettingsIcon, path: '/kitchen/settings' },
+        ],
       },
     ],
   },
@@ -165,6 +170,7 @@ export const PORTALS = {
           { label: 'Reservations', icon: Calendar, path: '/manager/reservations' },
           { label: 'Menu Management', icon: UtensilsCrossed, path: '/manager/menu-management' },
           { label: 'Employees', icon: UserCog, path: '/manager/employees' },
+          { label: 'Staff Schedule', icon: CalendarDays, path: '/manager/staff-schedule' },
           { label: 'Customers', icon: UserCheck, path: '/manager/customers' },
           { label: 'Suppliers', icon: Truck, path: '/manager/suppliers' },
           { label: 'Purchase Orders', icon: ClipboardList, path: '/manager/purchase-orders' },
@@ -225,6 +231,7 @@ export const PORTALS = {
       {
         title: 'OTHER',
         items: [
+          { label: 'My Shifts', icon: CalendarDays, path: '/waiter/my-shifts' },
           { label: 'Notifications', icon: Bell, path: '/waiter/notifications' },
           { label: 'My Profile', icon: User, path: '/waiter/profile' },
           { label: 'Settings', icon: SettingsIcon, path: '/waiter/settings' },

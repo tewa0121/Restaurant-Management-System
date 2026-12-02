@@ -116,12 +116,14 @@ const Cart = lazy(() => import('./pages/customer/Cart'));
 const Checkout = lazy(() => import('./pages/customer/Checkout'));
 const CustomerReservations = lazy(() => import('./pages/customer/Reservations'));
 
-// --- Pages shared by the admin and manager portals ---
+// --- Pages shared by several portals ---
 const RefundApprovals = lazy(() => import('./pages/shared/RefundApprovals'));
 const PromoCodes = lazy(() => import('./pages/shared/PromoCodes'));
 const Recipes = lazy(() => import('./pages/shared/Recipes'));
 const StockMovements = lazy(() => import('./pages/shared/StockMovements'));
 const PurchaseOrders = lazy(() => import('./pages/shared/PurchaseOrders'));
+const StaffScheduling = lazy(() => import('./pages/shared/StaffScheduling'));
+const MyShifts = lazy(() => import('./pages/shared/MyShifts'));
 
 export default function App() {
   return (
@@ -203,6 +205,7 @@ export default function App() {
                     <Route path="reservation-management" element={<ReservationManagement />} />
                     <Route path="customer-management" element={<CustomerManagement />} />
                     <Route path="employee-management" element={<EmployeeManagement />} />
+                    <Route path="staff-schedule" element={<StaffScheduling />} />
                     <Route path="inventory-management" element={<AdminInventoryManagement />} />
                     <Route path="stock-movements" element={<StockMovements />} />
                     <Route path="recipes" element={<Recipes />} />
@@ -234,6 +237,7 @@ export default function App() {
                     <Route path="receipts" element={<Receipts />} />
                     <Route path="sales-summary" element={<SalesSummary />} />
                     <Route path="daily-cash-report" element={<DailyCashReport />} />
+                    <Route path="my-shifts" element={<MyShifts />} />
                     <Route path="customers" element={<Customers />} />
                     <Route path="settings" element={<CashierSettings />} />
                     <Route path="notifications" element={<WaiterNotifications />} />
@@ -254,6 +258,7 @@ export default function App() {
                     <Route path="stock-alerts" element={<StockAlerts />} />
                     <Route path="reports" element={<KitchenReports />} />
                     <Route path="performance" element={<Performance />} />
+                    <Route path="my-shifts" element={<MyShifts />} />
                     <Route path="settings" element={<KitchenSettings />} />
                     <Route path="notifications" element={<WaiterNotifications />} />
                   </Route>
@@ -279,6 +284,7 @@ export default function App() {
                     <Route path="reservations" element={<ManagerReservations />} />
                     <Route path="menu-management" element={<ManagerMenuManagement />} />
                     <Route path="employees" element={<ManagerEmployees />} />
+                    <Route path="staff-schedule" element={<StaffScheduling />} />
                     <Route path="customers" element={<ManagerCustomers />} />
                     <Route path="suppliers" element={<ManagerSuppliers />} />
                     <Route path="purchase-orders" element={<PurchaseOrders />} />
@@ -306,6 +312,7 @@ export default function App() {
                     <Route path="reservations" element={<WaiterReservations />} />
                     <Route path="customers" element={<WaiterCustomers />} />
                     <Route path="customer-requests" element={<WaiterCustomerRequests />} />
+                    <Route path="my-shifts" element={<MyShifts />} />
                     <Route path="notifications" element={<WaiterNotifications />} />
                     <Route path="profile" element={<WaiterProfile />} />
                     <Route path="settings" element={<WaiterSettings />} />

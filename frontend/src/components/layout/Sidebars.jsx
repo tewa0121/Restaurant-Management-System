@@ -1,14 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Utensils, X, Tag, LogOut } from 'lucide-react';
+import { Utensils, UtensilsCrossed, X, Tag, LogOut, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import settingsService from '../../services/settingsService';
 import { PORTALS, CUSTOMER_NAV, isPathActive } from './portalConfig';
+import { SIDEBAR_BG, getPortalTheme } from './portalTheme';
+import UserAvatar from './UserAvatar';
 
 // ==========================================
 // RESPONSIVE SIDEBAR WRAPPER
+// variant "staff": dark navy sidebar, "customer": the light one.
 // ==========================================
-export function ResponsiveSidebar({ isOpen, onClose, children }) {
+export function ResponsiveSidebar({ isOpen, onClose, children, variant = 'customer', collapsed = false }) {
+  const staff = variant === 'staff';
+
   // Close the mobile menu with the Escape key.
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -19,30 +24,35 @@ export function ResponsiveSidebar({ isOpen, onClose, children }) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
+  const desktopClass = staff
+    ? `hidden ${collapsed ? 'md:hidden' : 'md:flex'} w-64 min-w-[16rem] max-w-[16rem] ${SIDEBAR_BG} text-white border-r border-white/5 flex-col shrink-0 h-screen sticky top-0 z-30 font-sans`
+    : 'hidden md:flex w-60 min-w-[15rem] max-w-[15rem] bg-white dark:bg-[#0B1426] border-r border-gray-100 dark:border-gray-800 p-4 flex-col justify-start shrink-0 h-screen sticky top-0 z-30 font-sans transition-colors duration-200 overflow-y-auto scrollbar-thin';
+
+  const drawerClass = staff
+    ? `relative w-72 max-w-[85vw] h-full ${SIDEBAR_BG} text-white shadow-2xl z-10 flex flex-col`
+    : 'relative w-[17rem] max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#0B1426] p-4 flex flex-col h-auto max-h-[85vh] mt-16 ml-3 rounded-2xl shadow-2xl z-10 overflow-y-auto border border-gray-100 dark:border-gray-800 scrollbar-thin';
+
   return (
     <>
-      <aside className="hidden md:flex w-60 min-w-[15rem] max-w-[15rem] bg-white dark:bg-[#0B1426] border-r border-gray-100 dark:border-gray-800 p-4 flex-col justify-start shrink-0 h-screen sticky top-0 z-30 font-sans transition-colors duration-200 overflow-y-auto scrollbar-thin">
-        {children}
-      </aside>
+      <aside className={desktopClass}>{children}</aside>
 
       {isOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex items-start font-sans">
           <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Navigation menu"
-            className="relative w-[17rem] max-w-[calc(100vw-1.5rem)] bg-white dark:bg-[#0B1426] p-4 flex flex-col h-auto max-h-[85vh] mt-16 ml-3 rounded-2xl shadow-2xl z-10 overflow-y-auto border border-gray-100 dark:border-gray-800 scrollbar-thin"
-          >
+          <div role="dialog" aria-modal="true" aria-label="Navigation menu" className={drawerClass}>
             <button
               onClick={onClose}
               type="button"
-              className="absolute top-3 right-3 p-1.5 text-gray-400 hover:text-gray-600 dark:hover:text-white rounded-lg cursor-pointer z-20 bg-white/80 dark:bg-[#0B1426]/80 backdrop-blur-xs"
               aria-label="Close menu"
+              className={`absolute top-3 right-3 p-1.5 rounded-lg cursor-pointer z-20 ${
+                staff
+                  ? 'text-slate-300 hover:text-white hover:bg-white/10'
+                  : 'text-gray-400 hover:text-gray-600 dark:hover:text-white bg-white/80 dark:bg-[#0B1426]/80 backdrop-blur-xs'
+              }`}
             >
               <X size={18} />
             </button>
-            <div className="pr-1">{children}</div>
+            {staff ? children : <div className="pr-1">{children}</div>}
           </div>
         </div>
       )}
@@ -153,7 +163,15 @@ export function StaffSidebarContent({ role, onCloseMobile }) {
   const portal = PORTALS[role];
 
   if (!portal) return null;
-  const BrandIcon = portal.brandIcon;
+
+  const theme = getPortalTheme(role);
+  const BrandIcon = portal.brandIcon || UtensilsCrossed;
+  const user = auth?.user;
+  const userName = user?.name || user?.fullName || 'System User';
+
+  // "RestoAdmin" -> "Resto" in white + "Admin" in the portal colour
+  const brandPrefix = portal.brandName.startsWith('Resto') ? 'Resto' : '';
+  const brandRest = portal.brandName.slice(brandPrefix.length);
 
   const handleNav = (path) => {
     navigate(path);
@@ -170,69 +188,85 @@ export function StaffSidebarContent({ role, onCloseMobile }) {
   };
 
   return (
-    <div className="flex flex-col justify-start h-auto space-y-4">
-      <div className="space-y-4">
-        <div className="flex items-center gap-2.5 px-1 py-0.5">
-          <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white font-black shrink-0 shadow-md">
-            <BrandIcon size={20} />
+    <div className="flex flex-col h-full min-h-0">
+      {/* brand */}
+      <div className="flex items-center gap-3 px-5 pt-5 pb-4 shrink-0">
+        <span
+          aria-hidden="true"
+          className={`w-11 h-11 rounded-full border-2 ${theme.logoRing} flex items-center justify-center shrink-0`}
+        >
+          <BrandIcon size={22} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="font-extrabold text-xl leading-tight tracking-tight truncate">
+            {brandPrefix}
+            <span className={theme.brandAccent}>{brandRest}</span>
+          </h1>
+          <p className="text-xs text-slate-300 leading-tight">Restaurant Management System</p>
+        </div>
+      </div>
+
+      {/* navigation */}
+      <nav className="flex-1 min-h-0 overflow-y-auto px-3 pb-3" aria-label={`${portal.roleName} navigation`}>
+        {portal.sections.map((section, idx) => (
+          <div key={idx} className={section.title ? 'mt-5' : 'mt-1'}>
+            {section.title && (
+              <h2 className="text-xs font-bold text-slate-400 tracking-wider px-3 mb-2 uppercase">{section.title}</h2>
+            )}
+            <div className="space-y-1">
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = isPathActive(location.pathname, item.path);
+                return (
+                  <button
+                    key={item.path}
+                    type="button"
+                    onClick={() => handleNav(item.path)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                      isActive ? theme.active : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <Icon size={18} className="shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    <ChevronRight size={14} className="shrink-0 opacity-60" aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="min-w-0">
-            <h1 className="font-black text-gray-900 dark:text-white text-base tracking-tight leading-tight truncate">
-              {portal.brandName}
-            </h1>
-            <span className="text-xs text-gray-400 font-medium truncate block mt-0.5">
-              {portal.roleName} Portal
-            </span>
+        ))}
+
+        <div className="mt-5 pt-4 border-t border-white/10">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+          >
+            <LogOut size={18} className="shrink-0" />
+            <span>Logout</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* signed-in person */}
+      <div className="p-3 shrink-0">
+        <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/5 border border-white/10">
+          <UserAvatar name={userName} src={user?.avatar} size={44} bgClass={theme.avatarBg} />
+          <div className="min-w-0 leading-tight">
+            <p className="font-bold text-sm truncate">{userName}</p>
+            <p className="text-xs text-slate-300 truncate">
+              {role === 'admin' ? user?.email || portal.roleName : portal.roleName}
+            </p>
+            {role !== 'admin' && (
+              <p className={`text-xs font-semibold flex items-center gap-1.5 mt-0.5 ${theme.online}`}>
+                <span className="w-2 h-2 rounded-full bg-current" aria-hidden="true" /> Online
+              </p>
+            )}
           </div>
         </div>
-
-        <nav className="space-y-0.5" aria-label={`${portal.roleName} navigation`}>
-          {portal.sections.map((section, idx) => (
-            <div key={idx} className="space-y-2 mt-3">
-              {section.title && (
-                <h3 className="text-xs font-black text-gray-400 dark:text-slate-400 tracking-wider px-2 mb-1 uppercase">
-                  {section.title}
-                </h3>
-              )}
-              <div className="space-y-0.5">
-                {section.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = isPathActive(location.pathname, item.path);
-                  return (
-                    <button
-                      key={item.path}
-                      type="button"
-                      onClick={() => handleNav(item.path)}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`w-full flex items-center justify-between px-2.5 py-2.5 rounded-lg text-sm font-bold transition-all cursor-pointer ${
-                        isActive
-                          ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-800/80 hover:text-gray-900 dark:hover:text-white'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Icon size={16} className="shrink-0" />
-                        <span className="truncate">{item.label}</span>
-                      </div>
-                      <span className="text-xs opacity-60" aria-hidden="true">›</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-
-          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-sm font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer"
-            >
-              <LogOut size={16} className="shrink-0" />
-              <span>Logout</span>
-            </button>
-          </div>
-        </nav>
       </div>
     </div>
   );

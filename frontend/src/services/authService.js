@@ -102,7 +102,36 @@ export async function resetPasswordRequest(token, password) {
   }
 }
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+
+// Which social providers the server has credentials for: { google, microsoft, apple }.
+export async function oauthProvidersRequest() {
+  try {
+    const res = await http.get('/auth/oauth/providers');
+    return res.data?.providers || {};
+  } catch {
+    return {};
+  }
+}
+
+// The browser is sent here; the backend redirects on to the provider.
+export const oauthStartUrl = (provider, remember = true) =>
+  `${API_BASE_URL}/auth/oauth/${provider}?remember=${remember ? 1 : 0}`;
+
+// Swap the one-time ticket from the redirect for a normal { token, user } session.
+export async function oauthExchangeRequest(ticket) {
+  try {
+    const res = await http.post('/auth/oauth/exchange', { ticket });
+    return res.data;
+  } catch (err) {
+    throw normalizeAuthError(err, 'Social sign-in failed. Please try again.');
+  }
+}
+
 const authService = {
+  oauthProvidersRequest,
+  oauthStartUrl,
+  oauthExchangeRequest,
   login: loginRequest,
   loginRequest,
   register: registerRequest,

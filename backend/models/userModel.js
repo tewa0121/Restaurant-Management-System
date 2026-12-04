@@ -8,6 +8,11 @@ const UserModel = {
     return rows[0] || null;
   },
 
+  async findByEmail(email, conn) {
+    const [rows] = await exec(conn).query('SELECT * FROM users WHERE email = ? LIMIT 1', [email]);
+    return rows[0] || null;
+  },
+
   async findById(id, conn) {
     const [rows] = await exec(conn).query('SELECT * FROM users WHERE id = ? LIMIT 1', [id]);
     return rows[0] || null;

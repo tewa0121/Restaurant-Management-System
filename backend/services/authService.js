@@ -158,6 +158,44 @@ const AuthService = {
     return result;
   },
 
+  // Social login: the provider has already proven the email address.
+  // An existing active account is reused; otherwise a customer account is created
+  // with a random password nobody knows (they can set one via "Forgot password").
+  async findOrCreateSocialUser({ email, fullName, provider }, req) {
+    const existing = await UserModel.findByEmail(email);
+    if (existing) {
+      if (!existing.is_active) {
+        throw new AppError('This account has been deactivated. Please contact an administrator.', 403, 'ACCOUNT_INACTIVE');
+      }
+      return { user: existing, created: false };
+    }
+
+    const displayName = (fullName && fullName.trim()) || email.split('@')[0];
+    const username = await makeUsername(email);
+    const passwordHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), bcryptRounds);
+    const { firstName, lastName } = splitName(displayName);
+
+    const userId = await withTransaction(async (conn) => {
+      const id = await UserModel.createUser(
+        { restaurantId, username, email, passwordHash, fullName: displayName },
+        conn
+      );
+      await UserModel.assignRole(id, ROLES.CUSTOMER, null, conn);
+      await UserModel.createCustomer({ userId: id, firstName, lastName, email }, conn);
+      return id;
+    });
+
+    logActivity({
+      userId,
+      action: `Customer account registered with ${provider}`,
+      activityType: 'auth',
+      entityType: 'user',
+      entityId: userId,
+      ip: req.ip,
+    });
+    return { user: await UserModel.findById(userId), created: true };
+  },
+
   async getProfile(userId) {
     const user = await UserModel.findById(userId);
     if (!user || !user.is_active) throw new AppError('Account not found or inactive.', 401, 'USER_NOT_FOUND');

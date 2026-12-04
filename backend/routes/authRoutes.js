@@ -65,6 +65,20 @@ router.post(
   controller.resetPassword
 );
 
+// Social login. Fixed paths first so ":provider" does not swallow them.
+const oauthLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 60, message: 'Too many sign-in attempts. Please try again later.' });
+
+router.get('/oauth/providers', controller.oauthProviders);
+router.post(
+  '/oauth/exchange',
+  oauthLimiter,
+  validate({ body: { ticket: { type: 'string', required: true, maxLength: 2000, label: 'Sign-in ticket' } } }),
+  controller.oauthExchange
+);
+router.get('/oauth/:provider/callback', oauthLimiter, controller.oauthCallback);
+router.post('/oauth/:provider/callback', oauthLimiter, controller.oauthCallback);
+router.get('/oauth/:provider', oauthLimiter, controller.oauthStart);
+
 router.get('/me', verifyToken, controller.me);
 
 router.put(

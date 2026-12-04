@@ -41,7 +41,11 @@ export default function BrowseMenu() {
   const [categories, setCategories] = useState([]);
   const [favoriteIds, setFavoriteIds] = useState(() => new Set());
   const [selectedCategory, setSelectedCategory] = useState(location.state?.categoryName || 'All');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(
+    typeof location.state?.search === 'string'
+      ? location.state.search
+      : new URLSearchParams(location.search).get('q') || ''
+  );
   const [sortBy, setSortBy] = useState('default');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -54,6 +58,19 @@ export default function BrowseMenu() {
   const [modalQty, setModalQty] = useState(1);
   const [modalNotes, setModalNotes] = useState('');
   const [justAddedId, setJustAddedId] = useState(null);
+
+  // A search from the header (or a category chosen on another page) arrives as
+  // navigation state; apply it also when this page is already open.
+  useEffect(() => {
+    const state = location.state || {};
+    if (typeof state.search === 'string') {
+      setSearch(state.search);
+      setSelectedCategory(state.categoryName || 'All');
+    } else if (state.categoryName) {
+      setSelectedCategory(state.categoryName);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   useEffect(() => {
     let active = true;

@@ -10138,7 +10138,7 @@ export function CustomerCartPage() {
 
   return (
     <div className="min-h-screen w-full bg-[#F4F7FC] dark:bg-[#081226] p-4 sm:p-6 font-sans">
-      <div className="max-w-5xl mx-auto space-y-5">
+      <div className="max-w-6xl mx-auto space-y-5">
         <OrderStepBar currentStep={1} />
 
         <div className="flex items-center justify-between gap-3">
@@ -10152,9 +10152,12 @@ export function CustomerCartPage() {
               <ArrowLeft size={16} />
             </button>
             <div>
-              <h1 className="text-lg font-black text-[#0B1E40] dark:text-white">Step 1: Cart</h1>
+              <h1 className="text-xl sm:text-2xl font-black text-[#0B1E40] dark:text-white flex items-center gap-2">
+                <ShoppingBag size={21} className="text-[#1D4ED8] dark:text-blue-300" />
+                Your Cart
+              </h1>
               <p className="text-xs text-slate-500 dark:text-blue-200/75">
-                Review added menu dishes and proceed step by step
+                Review your items before checkout
               </p>
             </div>
           </div>
@@ -10251,6 +10254,10 @@ export function CustomerCartPage() {
                   <div className="flex justify-between text-slate-500 dark:text-blue-200/80">
                     <span>Delivery Fee</span>
                     <span className="font-bold text-[#0B1E40] dark:text-white">{formatEtb(deliveryFee)}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-500 dark:text-blue-200/80">
+                    <span>Discount</span>
+                    <span className="font-bold text-emerald-600">- {formatEtb(0)}</span>
                   </div>
                   <div className="pt-2.5 border-t border-blue-100 dark:border-blue-900/50 flex justify-between text-sm font-black text-[#0B1E40] dark:text-white">
                     <span>Total</span>
@@ -10355,21 +10362,21 @@ export function CustomerAuthPage() {
 
   return (
     <div className="min-h-screen w-full bg-[#F4F7FC] dark:bg-[#081226] p-4 sm:p-6 font-sans">
-      <div className="max-w-3xl mx-auto space-y-5">
+      <div className="max-w-xl mx-auto space-y-5">
         <OrderStepBar currentStep={2} />
 
         <div className="bg-white dark:bg-[#0B1E40] rounded-2xl border border-blue-100 dark:border-blue-900/50 p-6 space-y-5 shadow-2xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#1D4ED8] text-white flex items-center justify-center">
-                <UtensilsCrossed size={20} />
+                <Lock size={20} />
               </div>
               <div>
                 <h1 className="text-lg font-black text-[#0B1E40] dark:text-white">
-                  Step 2: {tab === 'signup' ? 'Sign Up' : 'Login'}
+                  Authentication Required
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-blue-200/75">
-                  Sign in to continue to Checkout and Payment
+                  Please sign in or create an account to continue with checkout
                 </p>
               </div>
             </div>
@@ -10405,7 +10412,7 @@ export function CustomerAuthPage() {
                 tab === 'signup' ? 'bg-[#1D4ED8] text-white' : 'text-[#0B1E40] dark:text-slate-300'
               }`}
             >
-              Sign Up
+              Register
             </button>
           </div>
 
@@ -10816,9 +10823,9 @@ export function CustomerPaymentPage() {
               <ArrowLeft size={16} />
             </button>
             <div>
-              <h1 className="text-lg font-black text-[#0B1E40] dark:text-white">Step 4: Payment</h1>
+              <h1 className="text-lg font-black text-[#0B1E40] dark:text-white">Choose Payment Method</h1>
               <p className="text-xs text-slate-600 dark:text-blue-200/80">
-                Complete payment to proceed to Order Confirmation and My Orders
+                Select your preferred payment method to complete your order
               </p>
             </div>
           </div>
@@ -11087,16 +11094,16 @@ export function CustomerOrderConfirmationPage() {
         <OrderStepBar currentStep={5} />
 
         <div className="bg-white dark:bg-[#0B1E40] rounded-2xl border border-blue-100 dark:border-blue-900/50 p-6 sm:p-8 text-center space-y-4 shadow-2xs">
-          <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] dark:bg-[#1E40AF]/40 text-[#1D4ED8] dark:text-blue-300 flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
             <CheckCircle2 size={30} />
           </div>
 
           <div>
-            <h1 className="text-xl font-black text-[#0B1E40] dark:text-white">
+            <h1 className="text-2xl font-black text-emerald-700">
               Order submitted successfully
             </h1>
             <p className="text-xs text-slate-500 dark:text-blue-200/75 mt-1">
-              Your order has been created and added to My Orders.
+              Your order has been received and is being prepared.
             </p>
           </div>
 
@@ -11116,9 +11123,15 @@ export function CustomerOrderConfirmationPage() {
                 <span className="text-slate-500 dark:text-blue-200/75">Delivery Address</span>
                 <span className="font-bold text-[#0B1E40] dark:text-white">{order.address}</span>
               </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500 dark:text-blue-200/75">Payment Method</span>
+                <span className="font-bold text-[#0B1E40] dark:text-white">
+                  {order.paymentMethod || order.payment_method || 'Online payment'}
+                </span>
+              </div>
               <div className="flex justify-between pt-2 border-t border-blue-100 dark:border-blue-900/50 text-sm font-black text-[#0B1E40] dark:text-white">
                 <span>Order Total</span>
-                <span>{formatEtb(order.total)}</span>
+                <span>{formatEtb(order.total ?? order.totalAmount ?? order.total_amount)}</span>
               </div>
             </div>
           )}
@@ -11129,7 +11142,7 @@ export function CustomerOrderConfirmationPage() {
               onClick={() => navigate('/customer/orders', { state: { newOrder: order } })}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-extrabold cursor-pointer"
             >
-              <span>Step 6: Go to My Orders</span>
+              <span>Track Order</span>
               <ArrowRight size={14} />
             </button>
             <button
@@ -11327,6 +11340,36 @@ export function CustomerFlowLayout() {
   return (
     <div className="customer-flow-theme min-h-screen bg-[#FCFCFE] text-[#151522]">
       <style>{`
+        .customer-flow-theme {
+          background-color: #fffaf5;
+          background-image:
+            radial-gradient(circle at 2% 12%, rgba(253, 113, 29, 0.1) 0 42px, transparent 43px),
+            radial-gradient(circle at 98% 82%, rgba(34, 197, 94, 0.08) 0 54px, transparent 55px);
+        }
+        .customer-flow-theme main > div.min-h-screen {
+          background-color: #fffaf5 !important;
+          background-image:
+            radial-gradient(circle at 0% 12%, rgba(253, 113, 29, 0.08) 0 48px, transparent 49px),
+            radial-gradient(circle at 100% 88%, rgba(34, 197, 94, 0.07) 0 58px, transparent 59px);
+        }
+        .customer-flow-theme [class*="dark:bg-[#0B1E40]"] { background-color: #ffffff !important; }
+        .customer-flow-theme [class*="dark:bg-[#081226]"] { background-color: #fffaf5 !important; }
+        .customer-flow-theme [class*="dark:bg-[#1E40AF]"] { background-color: #fff1e6 !important; }
+        .customer-flow-theme [class*="dark:bg-blue-950"] { background-color: #f1e4dc !important; }
+        .customer-flow-theme [class*="dark:text-white"] { color: #172033 !important; }
+        .customer-flow-theme [class*="dark:text-slate-300"] { color: #475569 !important; }
+        .customer-flow-theme [class*="dark:text-blue-300"] { color: #EA580C !important; }
+        .customer-flow-theme [class*="dark:text-blue-100"] { color: #475569 !important; }
+        .customer-flow-theme [class*="dark:text-blue-200"] { color: #64748b !important; }
+        .customer-flow-theme [class*="dark:border-blue-"] { border-color: #f1e4dc !important; }
+        .customer-flow-theme [class*="dark:hover:bg-[#1E40AF]"]:hover { background-color: #fff1e6 !important; }
+        .customer-flow-theme input,
+        .customer-flow-theme textarea {
+          color-scheme: light;
+        }
+        .customer-flow-theme [class*="rounded-2xl"][class*="border"] {
+          box-shadow: 0 10px 28px rgba(73, 45, 28, 0.06);
+        }
         .customer-flow-theme [class*="bg-[#1D4ED8]"] { background-color: #FD711D !important; }
         .customer-flow-theme [class*="hover:bg-[#1E40AF]"]:hover { background-color: #E85C0C !important; }
         .customer-flow-theme [class*="text-[#1D4ED8]"] { color: #FD711D !important; }

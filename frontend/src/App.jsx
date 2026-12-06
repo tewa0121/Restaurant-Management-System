@@ -324,7 +324,13 @@ import {
   KitchenLayout, 
   ManagerLayout, 
   WaiterLayout, 
-  CustomerLayout 
+  CustomerLayout,
+  CustomerFlowLayout,
+  CustomerCartPage,
+  CustomerAuthPage,
+  CustomerCheckoutPage,
+  CustomerPaymentPage,
+  CustomerOrderConfirmationPage,
 } from './components/layout/AppLayout';
 
 // --- PAGES ---
@@ -478,8 +484,14 @@ export default function App() {
                   <Route path="address" element={<AddressBook />} />
                   <Route path="addresses" element={<AddressBook />} />
                   <Route path="help" element={<HelpSupport />} />
-                  <Route path="cart" element={<Cart />} />
-                  <Route path="checkout" element={<Checkout />} />
+                </Route>
+
+                <Route element={<CustomerFlowLayout />}>
+                  <Route path="/customer/cart" element={<CustomerCartPage />} />
+                  <Route path="/customer/auth" element={<CustomerAuthPage />} />
+                  <Route path="/customer/checkout" element={<CustomerCheckoutPage />} />
+                  <Route path="/customer/payment" element={<CustomerPaymentPage />} />
+                  <Route path="/customer/order-confirmation" element={<CustomerOrderConfirmationPage />} />
                 </Route>
 
                 {/* 2. AUTHENTICATION (Staff & Admin Login) */}

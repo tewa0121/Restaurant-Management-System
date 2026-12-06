@@ -1,3 +1,4 @@
+
 const mysql = require("mysql2");
 const bcrypt = require("bcryptjs");
 require("dotenv").config();
@@ -30,50 +31,80 @@ dbConnection.getConnection((err, connection) => {
 // ==============================
 // INITIALIZE DATABASE SCHEMA
 // ==============================
-async function initializeDatabase() {
+
+
+
+async function initializeDatabase(pool) {
   try {
     // ---- 1. RESTAURANTS ----
-    const restaurantsTable = `
+   const restaurantsTable = `
       CREATE TABLE IF NOT EXISTS restaurants (
         id BIGINT PRIMARY KEY AUTO_INCREMENT,
-        name VARCHAR(100) NOT NULL,
+        name VARCHAR(150) NOT NULL,
+        city VARCHAR(100) NOT NULL DEFAULT 'General',
+        area VARCHAR(120) DEFAULT NULL,
+        location VARCHAR(220) DEFAULT NULL,
         address TEXT,
-        phone VARCHAR(20),
+        phone VARCHAR(40),
+        email VARCHAR(120) DEFAULT NULL,
+        cuisine VARCHAR(100) DEFAULT 'Multi-Cuisine',
+        branches INT NOT NULL DEFAULT 1,
+        prep_time INT NOT NULL DEFAULT 30,
+        rating DECIMAL(2,1) NOT NULL DEFAULT 4.5,
+        reviews_count INT NOT NULL DEFAULT 0,
+        status ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
         is_active BOOLEAN DEFAULT TRUE,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      ) ENGINE=InnoDB;
-    `;
-
-    const restaurantSettingsTable = `
-      CREATE TABLE IF NOT EXISTS restaurant_settings (
-        restaurant_id BIGINT NOT NULL,
-        setting_key VARCHAR(100) NOT NULL,
-        setting_value TEXT NULL,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        PRIMARY KEY (restaurant_id, setting_key),
-        FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
-      ) ENGINE=InnoDB;
-    `;
-
-    // ---- 2. USERS & ROLES ----
-    const usersTable = `
-      CREATE TABLE IF NOT EXISTS users (
-        id BIGINT PRIMARY KEY AUTO_INCREMENT,
-        restaurant_id BIGINT NULL,
-        username VARCHAR(50) UNIQUE NOT NULL,
-        email VARCHAR(100) UNIQUE NOT NULL,
-        password_hash VARCHAR(255) NULL,
-        full_name VARCHAR(100) NOT NULL,
-        phone VARCHAR(20),
-        avatar_url VARCHAR(255) NULL,
-        language CHAR(2) NOT NULL DEFAULT 'en',
-        is_active BOOLEAN DEFAULT TRUE,
-        last_login TIMESTAMP NULL,
+        is_favorite BOOLEAN DEFAULT FALSE,
+        image_url VARCHAR(500) DEFAULT NULL,
+        description TEXT DEFAULT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
       ) ENGINE=InnoDB;
     `;
+
+const restaurantSettingsTable = `
+  CREATE TABLE IF NOT EXISTS restaurant_settings (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    restaurant_id BIGINT NOT NULL UNIQUE,
+    currency_code VARCHAR(10) NOT NULL DEFAULT 'ETB',
+    currency_symbol VARCHAR(10) NOT NULL DEFAULT 'Br',
+    tax_rate DECIMAL(5,2) NOT NULL DEFAULT 15.00,
+    service_charge_rate DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+    delivery_fee DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    min_order_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+    opening_time TIME DEFAULT '08:00:00',
+    closing_time TIME DEFAULT '22:00:00',
+    timezone VARCHAR(64) NOT NULL DEFAULT 'Africa/Addis_Ababa',
+    allow_online_ordering BOOLEAN DEFAULT TRUE,
+    allow_reservations BOOLEAN DEFAULT TRUE,
+    auto_accept_orders BOOLEAN DEFAULT FALSE,
+    receipt_header TEXT NULL,
+    receipt_footer TEXT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
+  ) ENGINE=InnoDB;
+`;
+
+const usersTable = `
+  CREATE TABLE IF NOT EXISTS users (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    restaurant_id BIGINT NULL,
+    full_name VARCHAR(120) NOT NULL,
+    username VARCHAR(60) NULL UNIQUE,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    phone VARCHAR(25) NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(40) NOT NULL DEFAULT 'staff',
+    avatar_url VARCHAR(500) NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    last_login_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE SET NULL
+  ) ENGINE=InnoDB;
+`;
+
+    
 
     const rolesTable = `
       CREATE TABLE IF NOT EXISTS roles (
@@ -129,6 +160,7 @@ async function initializeDatabase() {
         last_name VARCHAR(50) NOT NULL,
         email VARCHAR(100),
         phone VARCHAR(20) NOT NULL,
+       address VARCHAR(255) NULL ,
         loyalty_points INT DEFAULT 0,
         total_orders INT DEFAULT 0,
         total_spent DECIMAL(10,2) DEFAULT 0.00,
@@ -176,22 +208,22 @@ async function initializeDatabase() {
     `;
 
     const reservationsTable = `
-      CREATE TABLE IF NOT EXISTS reservations (
-        id BIGINT PRIMARY KEY AUTO_INCREMENT,
-        customer_id BIGINT NOT NULL,
-        table_id BIGINT NOT NULL,
-        reservation_date DATE NOT NULL,
-        reservation_time TIME NOT NULL,
-        guest_count INT NOT NULL,
-        special_request TEXT,
-        status ENUM('pending','confirmed','seated','cancelled','no_show') DEFAULT 'pending',
-        created_by BIGINT,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
-        FOREIGN KEY (table_id) REFERENCES tables(id) ON DELETE CASCADE,
-        FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
-      ) ENGINE=InnoDB;
-    `;
+  CREATE TABLE IF NOT EXISTS reservations (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    customer_id BIGINT NOT NULL,
+    table_id BIGINT NOT NULL,
+    reservation_date DATE NOT NULL,
+    reservation_time TIME NOT NULL,
+    guest_count INT NOT NULL,
+    special_request TEXT,
+    status ENUM('pending','confirmed','seated','cancelled','no_show') DEFAULT 'pending',
+    created_by BIGINT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(id) ON DELETE CASCADE,
+    FOREIGN KEY (table_id) REFERENCES tables(id) ON DELETE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+  ) ENGINE=InnoDB;
+`;
 
     const tableAssignmentsTable = `
       CREATE TABLE IF NOT EXISTS table_assignments (
@@ -227,8 +259,8 @@ async function initializeDatabase() {
         category_id INT NOT NULL,
         name VARCHAR(100) NOT NULL,
         description TEXT,
+        image_url VARCHAR(500) NULL,
         price DECIMAL(10,2) NOT NULL,
-        image_url VARCHAR(255),
         is_available BOOLEAN DEFAULT TRUE,
         preparation_time_minutes INT DEFAULT 15,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -343,6 +375,7 @@ async function initializeDatabase() {
       ) ENGINE=InnoDB;
     `;
 
+
     // ---- 7. KITCHEN & REQUESTS ----
     const kitchenQueueTable = `
       CREATE TABLE IF NOT EXISTS kitchen_queue (
@@ -440,6 +473,37 @@ async function initializeDatabase() {
         notes TEXT NULL,
         FOREIGN KEY (cashier_id) REFERENCES employees(id)
       ) ENGINE=InnoDB;
+    `;
+
+    // ---- PAYMENT ACCOUNTS (shown to customers when they pay) ----
+    const paymentAccountsTable = `
+      CREATE TABLE IF NOT EXISTS payment_accounts (
+        id BIGINT PRIMARY KEY AUTO_INCREMENT,
+        method VARCHAR(40) NOT NULL,
+        provider VARCHAR(80) NOT NULL,
+        account_name VARCHAR(120) NOT NULL,
+        account_number VARCHAR(60) NOT NULL,
+        is_active TINYINT(1) NOT NULL DEFAULT 1,
+        sort_order INT NOT NULL DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_payment_accounts_method (method, is_active)
+      ) ENGINE=InnoDB;
+    `;
+
+    // Seeds only when the table is empty, so it never duplicates on restart.
+    // Replace the placeholder names and numbers with your real accounts.
+    const paymentAccountsSeed = `
+      INSERT INTO payment_accounts (method, provider, account_name, account_number, sort_order)
+      SELECT * FROM (
+        SELECT 'telebirr' AS method, 'Telebirr' AS provider, 'Your Restaurant Name' AS account_name, '09xxxxxxxx' AS account_number, 1 AS sort_order
+        UNION ALL SELECT 'cbe_birr', 'CBE Birr', 'Your Restaurant Name', '09xxxxxxxx', 2
+        UNION ALL SELECT 'mobile_banking', 'Commercial Bank of Ethiopia', 'Your Restaurant Name', '1000XXXXXXXXX', 3
+        UNION ALL SELECT 'mobile_banking', 'Bank of Abyssinia', 'Your Restaurant Name', '14XXXXXXXXX', 4
+        UNION ALL SELECT 'mobile_banking', 'Abay Bank', 'Your Restaurant Name', '10XXXXXXXXXXX', 5
+        UNION ALL SELECT 'mobile_banking', 'Awash Bank', 'Your Restaurant Name', '01320XXXXXXXX', 6
+        UNION ALL SELECT 'mobile_banking', 'Dashen Bank', 'Your Restaurant Name', '000XXXXXXXXXX', 7
+      ) AS seed
+      WHERE NOT EXISTS (SELECT 1 FROM payment_accounts);
     `;
 
     // ---- 9. INVENTORY ----
@@ -757,6 +821,8 @@ async function initializeDatabase() {
       { query: paymentsTable, name: "payments" },
       { query: refundsTable, name: "refunds" },
       { query: cashSessionsTable, name: "cash_sessions" },
+      { query: paymentAccountsTable, name: "payment_accounts" },
+      { query: paymentAccountsSeed, name: "payment_accounts_seed" },
       { query: suppliersTable, name: "suppliers" },
       { query: ingredientsTable, name: "ingredients" },
       { query: menuItemIngredientsTable, name: "menu_item_ingredients" },
@@ -774,7 +840,10 @@ async function initializeDatabase() {
       { query: userAuthProvidersTable, name: "user_auth_providers" },
       { query: attendanceTable, name: "attendance" },
       { query: shiftsTable, name: "shifts" },
-      { query: employeePerformanceReviewsTable, name: "employee_performance_reviews" },
+      {
+        query: employeePerformanceReviewsTable,
+        name: "employee_performance_reviews",
+      },
       { query: messagesTable, name: "messages" },
       { query: permissionsTable, name: "permissions" },
       { query: rolePermissionsTable, name: "role_permissions" },
@@ -785,7 +854,10 @@ async function initializeDatabase() {
       await new Promise((resolve, reject) => {
         dbConnection.execute(table.query, (err) => {
           if (err) {
-            console.log(`❌ Error creating ${table.name} table:`, err.sqlMessage);
+            console.log(
+              `❌ Error creating ${table.name} table:`,
+              err.sqlMessage,
+            );
             reject(err);
           } else {
             resolve();
@@ -815,32 +887,78 @@ async function seedDatabase() {
   try {
     // 1. Seed Roles
     const roles = [
-      { name: 'Admin', desc: 'Restaurant full access' },
-      { name: 'Manager', desc: 'Restaurant operations, analytics, inventory, employees' },
-      { name: 'Waiter', desc: 'Tables, orders, customer requests' },
-      { name: 'Cashier', desc: 'Billing, payments, receipts, refunds' },
-      { name: 'Kitchen', desc: 'Incoming orders and preparation status' },
-      { name: 'Customer', desc: 'Online ordering portal' }
+      { name: "Admin", desc: "Restaurant full access" },
+      {
+        name: "Manager",
+        desc: "Restaurant operations, analytics, inventory, employees",
+      },
+      { name: "Waiter", desc: "Tables, orders, customer requests" },
+      { name: "Cashier", desc: "Billing, payments, receipts, refunds" },
+      { name: "Kitchen", desc: "Incoming orders and preparation status" },
+      { name: "Customer", desc: "Online ordering portal" },
     ];
 
     for (const r of roles) {
-      await promiseDb.execute('INSERT IGNORE INTO roles (name, description) VALUES (?, ?)', [r.name, r.desc]);
+      await promiseDb.execute(
+        "INSERT IGNORE INTO roles (name, description) VALUES (?, ?)",
+        [r.name, r.desc],
+      );
     }
 
     // 2. Seed Restaurant & Settings
-    await promiseDb.execute('INSERT IGNORE INTO restaurants (id, name, address) VALUES (1, "Main Branch", "123 Main St")');
-    await promiseDb.execute('INSERT IGNORE INTO restaurant_settings (restaurant_id, setting_key, setting_value) VALUES (1, "currency", "ETB"), (1, "tax_rate", "15"), (1, "delivery_fee", "0")');
+    await promiseDb.execute(
+      'INSERT IGNORE INTO restaurants (id, name, address) VALUES (1, "Main Branch", "123 Main St")',
+    );
+    await promiseDb.execute(
+      'INSERT IGNORE INTO restaurant_settings (restaurant_id, setting_key, setting_value) VALUES (1, "currency", "ETB"), (1, "tax_rate", "15"), (1, "delivery_fee", "0")',
+    );
 
     // 3. Seed Demo Users (Password: password123)
-    const hashedPassword = await bcrypt.hash('password123', 10);
+    const hashedPassword = await bcrypt.hash("password123", 10);
 
     const people = [
-      { username: 'admin', email: 'admin@resto.com', fullName: 'System Admin', role: 'Admin', extra: ['EMP-001', 'System', 'Admin', 'Manager', 'Management'] },
-      { username: 'manager', email: 'manager@resto.com', fullName: 'John Manager', role: 'Manager', extra: ['EMP-002', 'John', 'Manager', 'Manager', 'Management'] },
-      { username: 'waiter', email: 'waiter@resto.com', fullName: 'David Waiter', role: 'Waiter', extra: ['EMP-003', 'David', 'Waiter', 'Waiter', 'Service'] },
-      { username: 'cashier', email: 'cashier@resto.com', fullName: 'Michael Cashier', role: 'Cashier', extra: ['EMP-004', 'Michael', 'Cashier', 'Cashier', 'Service'] },
-      { username: 'kitchen', email: 'kitchen@resto.com', fullName: 'Kitchen Staff', role: 'Kitchen', extra: ['EMP-005', 'Kitchen', 'Staff', 'Chef', 'Kitchen'] },
-      { username: 'customer', email: 'customer@resto.com', fullName: 'John Smith', role: 'Customer', extra: 'customer' }
+      {
+        username: "admin",
+        email: "admin@resto.com",
+        fullName: "System Admin",
+        role: "Admin",
+        extra: ["EMP-001", "System", "Admin", "Manager", "Management"],
+      },
+      {
+        username: "manager",
+        email: "manager@resto.com",
+        fullName: "John Manager",
+        role: "Manager",
+        extra: ["EMP-002", "John", "Manager", "Manager", "Management"],
+      },
+      {
+        username: "waiter",
+        email: "waiter@resto.com",
+        fullName: "David Waiter",
+        role: "Waiter",
+        extra: ["EMP-003", "David", "Waiter", "Waiter", "Service"],
+      },
+      {
+        username: "cashier",
+        email: "cashier@resto.com",
+        fullName: "Michael Cashier",
+        role: "Cashier",
+        extra: ["EMP-004", "Michael", "Cashier", "Cashier", "Service"],
+      },
+      {
+        username: "kitchen",
+        email: "kitchen@resto.com",
+        fullName: "Kitchen Staff",
+        role: "Kitchen",
+        extra: ["EMP-005", "Kitchen", "Staff", "Chef", "Kitchen"],
+      },
+      {
+        username: "customer",
+        email: "customer@resto.com",
+        fullName: "John Smith",
+        role: "Customer",
+        extra: "customer",
+      },
     ];
 
     for (const p of people) {
@@ -848,16 +966,19 @@ async function seedDatabase() {
         `INSERT INTO users (restaurant_id, username, email, password_hash, full_name, is_active) 
          VALUES (1, ?, ?, ?, ?, TRUE) 
          ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash), full_name = VALUES(full_name), is_active = TRUE`,
-        [p.username, p.email, hashedPassword, p.fullName]
+        [p.username, p.email, hashedPassword, p.fullName],
       );
 
-      const [userRows] = await promiseDb.execute('SELECT id FROM users WHERE username = ?', [p.username]);
+      const [userRows] = await promiseDb.execute(
+        "SELECT id FROM users WHERE username = ?",
+        [p.username],
+      );
       if (userRows.length === 0) continue;
       const userId = userRows[0].id;
 
       await promiseDb.execute(
-        'INSERT IGNORE INTO user_roles (user_id, role_id) SELECT ?, id FROM roles WHERE name = ?',
-        [userId, p.role]
+        "INSERT IGNORE INTO user_roles (user_id, role_id) SELECT ?, id FROM roles WHERE name = ?",
+        [userId, p.role],
       );
 
       if (Array.isArray(p.extra)) {
@@ -865,19 +986,21 @@ async function seedDatabase() {
           `INSERT INTO employees (restaurant_id, user_id, employee_code, first_name, last_name, position, department, hire_date) 
            VALUES (1, ?, ?, ?, ?, ?, ?, CURDATE()) 
            ON DUPLICATE KEY UPDATE first_name = VALUES(first_name), last_name = VALUES(last_name)`,
-          [userId, ...p.extra]
+          [userId, ...p.extra],
         );
-      } else if (p.extra === 'customer') {
+      } else if (p.extra === "customer") {
         await promiseDb.execute(
           `INSERT INTO customers (user_id, first_name, last_name, email, phone) 
            VALUES (?, ?, ?, ?, ?) 
            ON DUPLICATE KEY UPDATE phone = VALUES(phone)`,
-          [userId, 'John', 'Smith', p.email, '0911000001']
+          [userId, "John", "Smith", p.email, "0911000001"],
         );
       }
     }
 
-    console.log("🌱 Seed data verified! (Demo login accounts ready: admin@resto.com, manager@resto.com, waiter@resto.com, cashier@resto.com, kitchen@resto.com, customer@resto.com with password 'password123')");
+    console.log(
+      "🌱 Seed data verified! (Demo login accounts ready: admin@resto.com, manager@resto.com, waiter@resto.com, cashier@resto.com, kitchen@resto.com, customer@resto.com with password 'password123')",
+    );
   } catch (err) {
     console.log("⚠️ Seed warning:", err.message);
   }

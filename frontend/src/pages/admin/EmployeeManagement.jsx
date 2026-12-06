@@ -1,115 +1,261 @@
-// src/pages/admin/EmployeeManagement.jsx
-import React, { useState } from 'react';
-import { UserCog, Plus, Trash2, Edit, X } from 'lucide-react';
+// frontend/src/pages/EmployeeManagement.jsx
+import React, { useState, useEffect } from 'react';
+import axios from 'axios';
 
 export default function EmployeeManagement() {
-  const [employees, setEmployees] = useState([
-    { id: 1, name: 'Samuel Girma', position: 'Head Chef', salary: '$1,200', phone: '+251 922 111222' },
-    { id: 2, name: 'Bethlehem Tadesse', position: 'Waitress', salary: '$450', phone: '+251 922 333444' },
-  ]);
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editItem, setEditItem] = useState(null);
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState(null);
-  const [formData, setFormData] = useState({ name: '', position: 'Chef', salary: '', phone: '' });
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    position: 'Staff',
+    phone: '',
+    salary: '',
+    isActive: true
+  });
 
-  const handleOpenAdd = () => {
-    setEditingItem(null);
-    setFormData({ name: '', position: 'Chef', salary: '', phone: '' });
-    setIsModalOpen(true);
-  };
+  const API_BASE = 'http://localhost:5000/api/employees';
 
-  const handleOpenEdit = (item) => {
-    setEditingItem(item);
-    setFormData({ ...item });
-    setIsModalOpen(true);
-  };
+  const getHeaders = () => ({
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  });
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (editingItem) {
-      setEmployees(employees.map(emp => emp.id === editingItem.id ? { ...emp, ...formData } : emp));
-    } else {
-      setEmployees([{ id: Date.now(), ...formData }, ...employees]);
+  const fetchEmployees = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get(API_BASE, {
+        ...getHeaders(),
+        params: { search: search.trim() || undefined }
+      });
+      setEmployees(res.data.data || []);
+    } catch (err) {
+      console.error('Error loading employees:', err.response?.data || err.message);
+    } finally {
+      setLoading(false);
     }
-    setIsModalOpen(false);
   };
 
-  const handleDelete = (id, name) => {
-    if (window.confirm(`Are you sure you want to remove employee ${name}?`)) {
-      setEmployees(employees.filter(emp => emp.id !== id));
+  useEffect(() => {
+    const timer = setTimeout(fetchEmployees, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const handleOpenModal = (employee = null) => {
+    if (employee) {
+      setEditItem(employee);
+      setFormData({
+        firstName: employee.firstName || '',
+        lastName: employee.lastName || '',
+        position: employee.position || 'Staff',
+        phone: employee.phone || '',
+        salary: employee.salary || '',
+        isActive: employee.isActive
+      });
+    } else {
+      setEditItem(null);
+      setFormData({ firstName: '', lastName: '', position: 'Staff', phone: '', salary: '', isActive: true });
+    }
+    setModalOpen(true);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editItem) {
+        await axios.put(`${API_BASE}/${editItem.id}`, formData, getHeaders());
+      } else {
+        await axios.post(API_BASE, formData, getHeaders());
+      }
+      setModalOpen(false);
+      fetchEmployees();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to save employee');
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this employee?')) return;
+    try {
+      await axios.delete(`${API_BASE}/${id}`, getHeaders());
+      fetchEmployees();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to delete employee');
     }
   };
 
   return (
-    <div className="space-y-6 font-sans">
-      <div className="bg-white dark:bg-[#122448] p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 flex justify-between items-center transition-colors">
+    <div className="p-6 bg-slate-900 min-h-screen text-slate-100">
+      <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white">Employee Management</h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Manage staff payroll, job positions, and contact records.</p>
+          <h1 className="text-3xl font-bold text-white">Employee Management</h1>
+          <p className="text-slate-400 text-sm mt-1">Manage restaurant staff, positions, and active statuses.</p>
         </div>
-        <button onClick={handleOpenAdd} className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg cursor-pointer">
-          <Plus className="w-4 h-4" />
-          <span>Add Employee</span>
+        <button
+          onClick={() => handleOpenModal()}
+          className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded font-medium text-sm transition shadow-lg"
+        >
+          + Add Employee
         </button>
       </div>
 
-      <div className="bg-white dark:bg-[#122448] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
-        <table className="w-full text-left text-xs border-collapse">
-          <thead>
-            <tr className="bg-gray-50/50 dark:bg-gray-800/40 text-gray-400 uppercase font-extrabold text-[10px]">
-              <th className="p-4">Name</th>
-              <th className="p-4">Position</th>
-              <th className="p-4">Monthly Salary</th>
-              <th className="p-4">Phone Number</th>
-              <th className="p-4 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100 dark:divide-gray-800 text-gray-700 dark:text-gray-200">
-            {employees.map((emp) => (
-              <tr key={emp.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition">
-                <td className="p-4 font-bold">{emp.name}</td>
-                <td className="p-4 font-semibold text-emerald-600 dark:text-emerald-400">{emp.position}</td>
-                <td className="p-4 font-extrabold">{emp.salary}</td>
-                <td className="p-4 text-gray-500 dark:text-gray-400">{emp.phone}</td>
-                <td className="p-4 text-right space-x-2">
-                  <button onClick={() => handleOpenEdit(emp)} className="p-1.5 bg-blue-50 dark:bg-blue-950/30 text-blue-600 hover:bg-blue-100 rounded-lg cursor-pointer transition"><Edit className="w-4 h-4" /></button>
-                  <button onClick={() => handleDelete(emp.id, emp.name)} className="p-1.5 bg-rose-50 dark:bg-rose-950/30 text-rose-600 hover:bg-rose-100 rounded-lg cursor-pointer transition"><Trash2 className="w-4 h-4" /></button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="mb-6">
+        <input
+          type="text"
+          placeholder="Search employees by name or email..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="bg-slate-800 border border-slate-700 rounded px-4 py-2 text-sm text-white w-full md:w-96 focus:outline-none focus:border-emerald-500"
+        />
       </div>
 
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#122448] w-full max-w-md rounded-3xl p-6 space-y-4 text-xs text-gray-800 dark:text-white">
-            <div className="flex justify-between items-center border-b pb-3 border-gray-100 dark:border-gray-700">
-              <h3 className="font-extrabold uppercase">{editingItem ? 'Edit Employee' : 'Add Employee'}</h3>
-              <button onClick={() => setIsModalOpen(false)}><X className="w-5 h-5 text-gray-400" /></button>
-            </div>
-            <form onSubmit={handleSubmit} className="space-y-3">
-              <div>
-                <label className="font-bold block mb-1">FULL NAME</label>
-                <input type="text" required value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full px-3 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl outline-none" />
+      {loading ? (
+        <div className="text-center py-16 text-slate-400 animate-pulse">Loading employee data...</div>
+      ) : (
+        <div className="bg-slate-800 rounded-lg overflow-hidden border border-slate-700 shadow-xl">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="bg-slate-700/50 text-slate-300 font-semibold border-b border-slate-700">
+                <th className="p-4">Name</th>
+                <th className="p-4">Position</th>
+                <th className="p-4">Phone</th>
+                <th className="p-4">Salary</th>
+                <th className="p-4">Status</th>
+                <th className="p-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {employees.length === 0 ? (
+                <tr>
+                  <td colSpan="6" className="text-center p-8 text-slate-400">No employees found.</td>
+                </tr>
+              ) : (
+                employees.map((emp) => (
+                  <tr key={emp.id} className="border-b border-slate-700/50 hover:bg-slate-750/30">
+                    <td className="p-4 font-medium text-white">{emp.fullName}</td>
+                    <td className="p-4 text-slate-300">{emp.position}</td>
+                    <td className="p-4 text-slate-300">{emp.phone || 'N/A'}</td>
+                    <td className="p-4 text-slate-300">${emp.salary.toFixed(2)}</td>
+                    <td className="p-4">
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                        emp.isActive ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-rose-950 text-rose-300 border border-rose-800'
+                      }`}>
+                        {emp.isActive ? 'ACTIVE' : 'INACTIVE'}
+                      </span>
+                    </td>
+                    <td className="p-4 text-right space-x-2">
+                      <button
+                        onClick={() => handleOpenModal(emp)}
+                        className="px-3 py-1 bg-sky-600/20 text-sky-400 hover:bg-sky-600/40 rounded text-xs border border-sky-500/30"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(emp.id)}
+                        className="px-3 py-1 bg-rose-600/20 text-rose-400 hover:bg-rose-600/40 rounded text-xs border border-rose-500/30"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Modal Dialog */}
+      {modalOpen && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-md shadow-2xl">
+            <h2 className="text-xl font-bold mb-4 text-white">
+              {editItem ? 'Edit Employee' : 'Add New Employee'}
+            </h2>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1">First Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.firstName}
+                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1">Last Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.lastName}
+                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold block mb-1">POSITION</label>
-                  <input type="text" required value={formData.position} onChange={(e) => setFormData({ ...formData, position: e.target.value })} className="w-full px-3 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl outline-none" />
+                  <label className="block text-xs font-medium text-slate-400 mb-1">Position</label>
+                  <input
+                    type="text"
+                    value={formData.position}
+                    onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                    placeholder="Chef, Waiter, Manager"
+                  />
                 </div>
                 <div>
-                  <label className="font-bold block mb-1">SALARY ($)</label>
-                  <input type="text" required value={formData.salary} onChange={(e) => setFormData({ ...formData, salary: e.target.value })} className="w-full px-3 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl outline-none" />
+                  <label className="block text-xs font-medium text-slate-400 mb-1">Phone</label>
+                  <input
+                    type="text"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  />
                 </div>
               </div>
-              <div>
-                <label className="font-bold block mb-1">PHONE NUMBER</label>
-                <input type="text" required value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="w-full px-3 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl outline-none" />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1">Salary ($)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={formData.salary}
+                    onChange={(e) => setFormData({ ...formData, salary: e.target.value })}
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1">Status</label>
+                  <select
+                    value={formData.isActive ? 'true' : 'false'}
+                    onChange={(e) => setFormData({ ...formData, isActive: e.target.value === 'true' })}
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                  >
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                  </select>
+                </div>
               </div>
-              <div className="flex justify-end space-x-2 pt-3 border-t border-gray-100 dark:border-gray-700">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-xl font-bold cursor-pointer">Cancel</button>
-                <button type="submit" className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold shadow-lg cursor-pointer">Save</button>
+              <div className="flex justify-end gap-2 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 bg-slate-700 text-slate-300 rounded text-sm hover:bg-slate-600 transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-emerald-600 text-white rounded text-sm hover:bg-emerald-500 font-medium transition"
+                >
+                  {editItem ? 'Save Changes' : 'Create Employee'}
+                </button>
               </div>
             </form>
           </div>

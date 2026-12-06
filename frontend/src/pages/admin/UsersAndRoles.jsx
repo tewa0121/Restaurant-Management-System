@@ -1,273 +1,542 @@
-// src/pages/admin/UsersAndRoles.jsx
-import React, { useState } from 'react';
-import { Users, Plus, Trash2, Edit, X, Search } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import apiService from '../../services/api';
 
 export default function UsersAndRoles() {
-  const [users, setUsers] = useState([
-    { id: 1, name: 'Tewachew Melaku', email: 'admin@resto.com', role: 'Super Administrator', status: 'Active' },
-    { id: 2, name: 'John Doe', email: 'john@resto.com', role: 'Waiter', status: 'Active' },
-    { id: 3, name: 'Sara Smith', email: 'sara@resto.com', role: 'Cashier', status: 'Active' },
-  ]);
-
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedRole, setSelectedRole] = useState('All');
+  const [users, setUsers] = useState([]);
+  const [roles, setRoles] = useState([]);
+  const [loading, setLoading] = useState(true);
   
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState(null); // null = Create, object = Edit
-  
+  const [showModal, setShowModal] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
   const [formData, setFormData] = useState({
-    name: '',
+    username: '',
     email: '',
-    role: 'Waiter',
-    status: 'Active',
+    full_name: '',
+    phone: '',
+    password: '',
+    role_id: ''
   });
 
-  // Open modal for Create New User
-  const handleOpenAdd = () => {
-    setEditingUser(null);
-    setFormData({ name: '', email: '', role: 'Waiter', status: 'Active' });
-    setIsModalOpen(true);
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+
+      const usersRes = await apiService.request('/users').catch((err) => {
+        console.error("Failed to load users:", err);
+        return [];
+      });
+
+      const rolesRes = await apiService.request('/roles').catch((err) => {
+        console.error("Failed to load roles:", err);
+        return [];
+      });
+
+      const usersList = usersRes?.data?.data || usersRes?.data || usersRes || [];
+      const rolesList = rolesRes?.data?.data || rolesRes?.data || rolesRes || [];
+
+      setUsers(Array.isArray(usersList) ? usersList : []);
+      setRoles(Array.isArray(rolesList) ? rolesList : []);
+    } catch (err) {
+      console.error("Error in fetchData:", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Open modal for Edit User
-  const handleOpenEdit = (usr) => {
-    setEditingUser(usr);
-    setFormData({
-      name: usr.name,
-      email: usr.email,
-      role: usr.role,
-      status: usr.status,
-    });
-    setIsModalOpen(true);
-  };
+  useEffect(() => {
+    fetchData();
+  }, []);
 
-  // Handle Form Submit (Create or Update)
-  const handleSubmit = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.email) return;
-
-    if (editingUser) {
-      // Update existing user
-      setUsers(users.map(u => u.id === editingUser.id ? { ...u, ...formData } : u));
-    } else {
-      // Create new user
-      const newUser = {
-        id: Date.now(),
-        ...formData,
-      };
-      setUsers([newUser, ...users]);
-    }
-
-    setIsModalOpen(false);
-    setEditingUser(null);
-  };
-
-  // Handle Delete with Confirmation
-  const handleDelete = (id, name) => {
-    if (window.confirm(`Are you sure you want to delete user "${name}"? This action cannot be undone.`)) {
-      setUsers(users.filter(u => u.id !== id));
+    try {
+      if (editingUser) {
+        await apiService.request(`/users/${editingUser.id}`, {
+          method: 'PUT',
+          body: formData 
+        });
+      } else {
+        await apiService.request('/users', {
+          method: 'POST',
+          body: formData
+        });
+      }
+      setShowModal(false);
+      setEditingUser(null);
+      setFormData({ username: '', email: '', full_name: '', phone: '', password: '', role_id: '' });
+      fetchData();
+    } catch (err) {
+      console.error("Error saving user:", err);
     }
   };
 
-  // Filter users based on search and role
-  const filteredUsers = users.filter(usr => {
-    const matchesSearch = usr.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          usr.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesRole = selectedRole === 'All' || usr.role === selectedRole;
-    return matchesSearch && matchesRole;
-  });
+  const handleToggleStatus = async (id) => {
+    try {
+      await apiService.request(`/users/${id}/status`, { method: 'PATCH' });
+      fetchData();
+    } catch (err) {
+      console.error("Error toggling status:", err);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this user?")) return;
+    try {
+      await apiService.request(`/users/${id}`, { method: 'DELETE' });
+      fetchData();
+    } catch (err) {
+      console.error("Error deleting user:", err);
+    }
+  };
 
   return (
-    <div className="space-y-6 font-sans">
-      
-      {/* Header Section */}
-      <div className="bg-white dark:bg-[#122448] p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition-colors">
-        <div>
-          <h1 className="text-2xl font-extrabold text-gray-900 dark:text-white">Users & Roles</h1>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Manage staff accounts, access permissions, and role assignments.</p>
-        </div>
-        <button 
-          onClick={handleOpenAdd} 
-          className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/20 transition cursor-pointer"
+    <div className="p-6 max-w-7xl mx-auto">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Users & Roles Management</h1>
+        <button
+          onClick={() => {
+            setEditingUser(null);
+            setFormData({ username: '', email: '', full_name: '', phone: '', password: '', role_id: '' });
+            setShowModal(true);
+          }}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium shadow"
         >
-          <Plus className="w-4 h-4" />
-          <span>Add New User</span>
+          + Add User
         </button>
       </div>
 
-      {/* Search & Filter Toolbar */}
-      <div className="bg-white dark:bg-[#122448] p-4 rounded-2xl border border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input 
-            type="text" 
-            placeholder="Search users by name or email..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl text-xs outline-none text-gray-800 dark:text-gray-100"
-          />
-        </div>
-
-        <div className="flex items-center space-x-2 overflow-x-auto w-full sm:w-auto">
-          {['All', 'Super Administrator', 'Manager', 'Cashier', 'Waiter'].map((role) => (
-            <button
-              key={role}
-              onClick={() => setSelectedRole(role)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap ${
-                selectedRole === role 
-                  ? 'bg-gray-900 dark:bg-brand text-white shadow-md' 
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200'
-              }`}
-            >
-              {role}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Users Table */}
-      <div className="bg-white dark:bg-[#122448] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="bg-gray-50/50 dark:bg-gray-800/40 text-gray-400 uppercase font-extrabold text-[10px]">
-                <th className="p-4">Name</th>
-                <th className="p-4">Email Address</th>
-                <th className="p-4">Role</th>
-                <th className="p-4">Status</th>
-                <th className="p-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800 text-gray-700 dark:text-gray-200">
-              {filteredUsers.length > 0 ? (
-                filteredUsers.map((usr) => (
-                  <tr key={usr.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition">
-                    <td className="p-4 font-bold flex items-center space-x-3">
-                      <div className="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 flex items-center justify-center font-bold">👤</div>
-                      <span>{usr.name}</span>
-                    </td>
-                    <td className="p-4 text-gray-500 dark:text-gray-400">{usr.email}</td>
-                    <td className="p-4 font-semibold text-brand">{usr.role}</td>
-                    <td className="p-4">
-                      <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                        usr.status === 'Active' 
-                          ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400' 
-                          : 'bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400'
-                      }`}>
-                        {usr.status}
-                      </span>
-                    </td>
-                    <td className="p-4 text-right space-x-2">
-                      <button 
-                        onClick={() => handleOpenEdit(usr)} 
-                        className="p-1.5 bg-blue-50 dark:bg-blue-950/30 text-blue-600 hover:bg-blue-100 rounded-lg cursor-pointer transition"
-                        title="Edit User"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </button>
-                      <button 
-                        onClick={() => handleDelete(usr.id, usr.name)} 
-                        className="p-1.5 bg-rose-50 dark:bg-rose-950/30 text-rose-600 hover:bg-rose-100 rounded-lg cursor-pointer transition"
-                        title="Delete User"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan="5" className="p-8 text-center text-gray-400">No users found.</td>
+      <div className="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+        <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+          <thead className="bg-gray-50 dark:bg-gray-900">
+            <tr>
+              <th className="px-4 py-3 text-left font-medium text-gray-500 uppercase">Name</th>
+              <th className="px-4 py-3 text-left font-medium text-gray-500 uppercase">Username / Email</th>
+              <th className="px-4 py-3 text-left font-medium text-gray-500 uppercase">Role</th>
+              <th className="px-4 py-3 text-left font-medium text-gray-500 uppercase">Status</th>
+              <th className="px-4 py-3 text-right font-medium text-gray-500 uppercase">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+            {loading ? (
+              <tr><td colSpan="5" className="text-center py-4 text-gray-500">Loading users...</td></tr>
+            ) : users.length === 0 ? (
+              <tr><td colSpan="5" className="text-center py-4 text-gray-500">No users found in database.</td></tr>
+            ) : (
+              users.map((user) => (
+                <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                  <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">{user.full_name}</td>
+                  <td className="px-4 py-3 text-gray-500 dark:text-gray-300">
+                    <div>{user.username}</div>
+                    <div className="text-xs text-gray-400">{user.email}</div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                      {user.role || 'Staff'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => handleToggleStatus(user.id)}
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        user.active ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                      }`}
+                    >
+                      {user.active ? 'Active' : 'Inactive'}
+                    </button>
+                  </td>
+                  <td className="px-4 py-3 text-right font-medium">
+                    <button 
+                      onClick={() => {
+                        setEditingUser(user);
+                        setFormData({
+                          username: user.username || '',
+                          email: user.email || '',
+                          full_name: user.full_name || '',
+                          phone: user.phone || '',
+                          password: '',
+                          role_id: user.role_id || ''
+                        });
+                        setShowModal(true);
+                      }} 
+                      className="text-indigo-600 dark:text-indigo-400 hover:underline mr-3 text-xs"
+                    >
+                      Edit
+                    </button>
+                    <button onClick={() => handleDelete(user.id)} className="text-red-600 dark:text-red-400 hover:underline text-xs">Delete</button>
+                  </td>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
 
-      {/* Create / Edit User Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#122448] w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-4 text-xs text-gray-800 dark:text-white animate-in fade-in zoom-in duration-150">
-            <div className="flex justify-between items-center border-b pb-3 border-gray-100 dark:border-gray-700">
-              <h3 className="font-extrabold uppercase">{editingUser ? 'Edit User Account' : 'Register New User'}</h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600 cursor-pointer">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {/* Compact Modal with Exit 'X' Button */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-3 z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-lg max-w-sm w-full p-4 shadow-xl border border-gray-200 dark:border-gray-700 relative">
             
-            <form onSubmit={handleSubmit} className="space-y-3">
+            {/* Exit 'X' Button */}
+            <button
+              onClick={() => setShowModal(false)}
+              className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-lg font-bold w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+            >
+              &times;
+            </button>
+
+            <h2 className="text-base font-bold mb-3 text-gray-800 dark:text-white pr-6">
+              {editingUser ? 'Edit User' : 'Add New User'}
+            </h2>
+
+            <form onSubmit={handleSave} className="space-y-2.5">
               <div>
-                <label className="font-bold block mb-1">FULL NAME</label>
-                <input 
-                  type="text" 
-                  required 
-                  placeholder="e.g. Samuel Abebe"
-                  value={formData.name} 
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })} 
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl outline-none font-semibold text-gray-800 dark:text-white" 
+                <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.full_name}
+                  onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                  className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none"
                 />
               </div>
-
               <div>
-                <label className="font-bold block mb-1">EMAIL ADDRESS</label>
-                <input 
-                  type="email" 
-                  required 
-                  placeholder="user@resto.com"
-                  value={formData.email} 
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })} 
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl outline-none font-semibold text-gray-800 dark:text-white" 
+                <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Username</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.username}
+                  onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                  className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none"
                 />
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold block mb-1">ROLE</label>
-                  <select 
-                    value={formData.role} 
-                    onChange={(e) => setFormData({ ...formData, role: e.target.value })} 
-                    className="w-full px-3 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl outline-none font-semibold text-gray-800 dark:text-white"
-                  >
-                    <option value="Super Administrator">Super Administrator</option>
-                    <option value="Manager">Manager</option>
-                    <option value="Cashier">Cashier</option>
-                    <option value="Waiter">Waiter</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="font-bold block mb-1">STATUS</label>
-                  <select 
-                    value={formData.status} 
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value })} 
-                    className="w-full px-3 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl outline-none font-semibold text-gray-800 dark:text-white"
-                  >
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                  </select>
-                </div>
+              <div>
+                <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Email</label>
+                <input
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none"
+                />
               </div>
-
-              <div className="flex justify-end space-x-2 pt-3 border-t border-gray-100 dark:border-gray-700">
-                <button 
-                  type="button" 
-                  onClick={() => setIsModalOpen(false)} 
-                  className="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-xl font-bold cursor-pointer text-gray-600 dark:text-gray-300"
+              {!editingUser && (
+                <div>
+                  <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none"
+                  />
+                </div>
+              )}
+              <div>
+                <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Role</label>
+                <select
+                  value={formData.role_id}
+                  onChange={(e) => setFormData({ ...formData, role_id: e.target.value })}
+                  className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none bg-white dark:bg-gray-700 cursor-pointer"
+                >
+                  <option value="">Select a role</option>
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex justify-end space-x-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="px-3 py-1 text-xs border rounded text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                 >
                   Cancel
                 </button>
-                <button 
-                  type="submit" 
-                  className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-lg cursor-pointer"
+                <button
+                  type="submit"
+                  className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 font-medium"
                 >
-                  {editingUser ? 'Update User' : 'Save User'}
+                  Save
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 }
+
+
+
+// import React, { useState, useEffect } from 'react';
+// import apiService from '../../services/api';
+
+// export default function UsersAndRoles() {
+//   const [users, setUsers] = useState([]);
+//   const [roles, setRoles] = useState([]);
+//   const [loading, setLoading] = useState(true);
+  
+//   const [showModal, setShowModal] = useState(false);
+//   const [editingUser, setEditingUser] = useState(null);
+//   const [formData, setFormData] = useState({
+//     username: '',
+//     email: '',
+//     full_name: '',
+//     phone: '',
+//     password: '',
+//     role_id: ''
+//   });
+
+//   const fetchData = async () => {
+//     try {
+//       setLoading(true);
+
+//       const usersRes = await apiService.request('/users').catch((err) => {
+//         console.error("Failed to load users:", err);
+//         return [];
+//       });
+
+//       const rolesRes = await apiService.request('/roles').catch((err) => {
+//         console.error("Failed to load roles:", err);
+//         return [];
+//       });
+
+//       // Extract array correctly based on common backend response formats
+//       const usersList = usersRes?.data?.data || usersRes?.data || usersRes || [];
+//       const rolesList = rolesRes?.data?.data || rolesRes?.data || rolesRes || [];
+
+//       setUsers(Array.isArray(usersList) ? usersList : []);
+//       setRoles(Array.isArray(rolesList) ? rolesList : []);
+//     } catch (err) {
+//       console.error("Error in fetchData:", err);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   useEffect(() => {
+//     fetchData();
+//   }, []);
+
+//   const handleSave = async (e) => {
+//     e.preventDefault();
+//     try {
+//       if (editingUser) {
+//         await apiService.request(`/users/${editingUser.id}`, {
+//           method: 'PUT',
+//           body: formData 
+//         });
+//       } else {
+//         await apiService.request('/users', {
+//           method: 'POST',
+//           body: formData
+//         });
+//       }
+//       setShowModal(false);
+//       setEditingUser(null);
+//       setFormData({ username: '', email: '', full_name: '', phone: '', password: '', role_id: '' });
+//       fetchData();
+//     } catch (err) {
+//       console.error("Error saving user:", err);
+//     }
+//   };
+
+//   const handleToggleStatus = async (id) => {
+//     try {
+//       await apiService.request(`/users/${id}/status`, { method: 'PATCH' });
+//       fetchData();
+//     } catch (err) {
+//       console.error("Error toggling status:", err);
+//     }
+//   };
+
+//   const handleDelete = async (id) => {
+//     if (!window.confirm("Are you sure you want to delete this user?")) return;
+//     try {
+//       await apiService.request(`/users/${id}`, { method: 'DELETE' });
+//       fetchData();
+//     } catch (err) {
+//       console.error("Error deleting user:", err);
+//     }
+//   };
+
+//   return (
+//     <div className="p-6 max-w-7xl mx-auto">
+//       <div className="flex justify-between items-center mb-6">
+//         <h1 className="text-2xl font-bold text-gray-800 dark:text-white">Users & Roles Management</h1>
+//         <button
+//           onClick={() => {
+//             setEditingUser(null);
+//             setFormData({ username: '', email: '', full_name: '', phone: '', password: '', role_id: '' });
+//             setShowModal(true);
+//           }}
+//           className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium shadow"
+//         >
+//           + Add User
+//         </button>
+//       </div>
+
+//       {/* Users Table */}
+//       <div className="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+//         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
+//           <thead className="bg-gray-50 dark:bg-gray-900">
+//             <tr>
+//               <th className="px-4 py-3 text-left font-medium text-gray-500 uppercase">Name</th>
+//               <th className="px-4 py-3 text-left font-medium text-gray-500 uppercase">Username / Email</th>
+//               <th className="px-4 py-3 text-left font-medium text-gray-500 uppercase">Role</th>
+//               <th className="px-4 py-3 text-left font-medium text-gray-500 uppercase">Status</th>
+//               <th className="px-4 py-3 text-right font-medium text-gray-500 uppercase">Actions</th>
+//             </tr>
+//           </thead>
+//           <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+//             {loading ? (
+//               <tr><td colSpan="5" className="text-center py-4 text-gray-500">Loading users...</td></tr>
+//             ) : users.length === 0 ? (
+//               <tr><td colSpan="5" className="text-center py-4 text-gray-500">No users found in database.</td></tr>
+//             ) : (
+//               users.map((user) => (
+//                 <tr key={user.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+//                   <td className="px-4 py-3 font-medium text-gray-900 dark:text-white">{user.full_name}</td>
+//                   <td className="px-4 py-3 text-gray-500 dark:text-gray-300">
+//                     <div>{user.username}</div>
+//                     <div className="text-xs text-gray-400">{user.email}</div>
+//                   </td>
+//                   <td className="px-4 py-3">
+//                     <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+//                       {user.role || 'Staff'}
+//                     </span>
+//                   </td>
+//                   <td className="px-4 py-3">
+//                     <button
+//                       onClick={() => handleToggleStatus(user.id)}
+//                       className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+//                         user.active ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+//                       }`}
+//                     >
+//                       {user.active ? 'Active' : 'Inactive'}
+//                     </button>
+//                   </td>
+//                   <td className="px-4 py-3 text-right font-medium">
+//                     <button 
+//                       onClick={() => {
+//                         setEditingUser(user);
+//                         setFormData({
+//                           username: user.username || '',
+//                           email: user.email || '',
+//                           full_name: user.full_name || '',
+//                           phone: user.phone || '',
+//                           password: '',
+//                           role_id: user.role_id || ''
+//                         });
+//                         setShowModal(true);
+//                       }} 
+//                       className="text-indigo-600 dark:text-indigo-400 hover:underline mr-3 text-xs"
+//                     >
+//                       Edit
+//                     </button>
+//                     <button onClick={() => handleDelete(user.id)} className="text-red-600 dark:text-red-400 hover:underline text-xs">Delete</button>
+//                   </td>
+//                 </tr>
+//               ))
+//             )}
+//           </tbody>
+//         </table>
+//       </div>
+
+//       {/* Compact Modal with Exit 'X' Button */}
+//       {showModal && (
+//         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-3 z-50">
+//           <div className="bg-white dark:bg-gray-800 rounded-lg max-w-sm w-full p-4 shadow-xl border border-gray-200 dark:border-gray-700 relative">
+            
+//             {/* Exit 'X' Button */}
+//             <button
+//               onClick={() => setShowModal(false)}
+//               className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-lg font-bold w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+//             >
+//               &times;
+//             </button>
+
+//             <h2 className="text-base font-bold mb-3 text-gray-800 dark:text-white pr-6">
+//               {editingUser ? 'Edit User' : 'Add New User'}
+//             </h2>
+
+//             <form onSubmit={handleSave} className="space-y-2.5">
+//               <div>
+//                 <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Full Name</label>
+//                 <input
+//                   type="text"
+//                   required
+//                   value={formData.full_name}
+//                   onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+//                   className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none"
+//                 />
+//               </div>
+//               <div>
+//                 <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Username</label>
+//                 <input
+//                   type="text"
+//                   required
+//                   value={formData.username}
+//                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+//                   className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none"
+//                 />
+//               </div>
+//               <div>
+//                 <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Email</label>
+//                 <input
+//                   type="email"
+//                   required
+//                   value={formData.email}
+//                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+//                   className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none"
+//                 />
+//               </div>
+//               {!editingUser && (
+//                 <div>
+//                   <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Password</label>
+//                   <input
+//                     type="password"
+//                     required
+//                     value={formData.password}
+//                     onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+//                     className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none"
+//                   />
+//                 </div>
+//               )}
+//               <div>
+//                 <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-0.5">Role</label>
+//                 <select
+//                   value={formData.role_id}
+//                   onChange={(e) => setFormData({ ...formData, role_id: e.target.value })}
+//                   className="w-full px-2.5 py-1 text-xs border rounded dark:bg-gray-700 dark:border-gray-600 dark:text-white outline-none bg-white dark:bg-gray-700"
+//                 >
+//                   <option value="">Select a role</option>
+//                   {roles.map((r) => (
+//                     <option key={r.id} value={r.id}>{r.name}</option>
+//                   ))}
+//                 </select>
+//               </div>
+//               <div className="flex justify-end space-x-2 pt-2">
+//                 <button
+//                   type="button"
+//                   onClick={() => setShowModal(false)}
+//                   className="px-3 py-1 text-xs border rounded text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+//                 >
+//                   Cancel
+//                 </button>
+//                 <button
+//                   type="submit"
+//                   className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 font-medium"
+//                 >
+//                   Save
+//                 </button>
+//               </div>
+//             </form>
+//           </div>
+//         </div>
+//       )}
+//     </div>
+//   );
+// }

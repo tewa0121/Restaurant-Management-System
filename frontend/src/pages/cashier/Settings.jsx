@@ -1,120 +1,65 @@
 // src/pages/cashier/Settings.jsx
-import React, { useState } from 'react';
-import { Settings as SettingsIcon, Printer, DollarSign, Shield, CheckCircle2 } from 'lucide-react';
+// Settings for THIS till (saved in this browser): the payment method that is pre-selected, and whether
+// the receipt opens after a bill is fully paid. Tax and delivery fee are restaurant settings that only a
+// manager changes; they are shown here, read-only, straight from the server.
+import React, { useState } from "react";
+import { Settings as SettingsIcon, CreditCard, Printer, Percent } from "lucide-react";
+import { billing, getCashierPrefs, saveCashierPrefs, formatMoney, PAYMENT_METHODS, useLoad } from "../../hooks/useBilling";
+import { PageHeader, ErrorBox } from "../../components/billing/BillingUI";
 
-export function CashierSettings() {
-  const [stationId, setStationId] = useState('Register-01');
-  const [taxRate, setTaxRate] = useState('10');
-  const [autoPrint, setAutoPrint] = useState(true);
-  const [cashDrawerOpen, setCashDrawerOpen] = useState(true);
-  const [savedSuccess, setSavedSuccess] = useState(false);
-
-  const handleSave = (e) => {
-    e.preventDefault();
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 3000);
-  };
+export function Settings() {
+  const [prefs, setPrefs] = useState(getCashierPrefs());
+  const pricing = useLoad(() => billing.pricing(), []);
+  const update = (patch) => setPrefs(saveCashierPrefs(patch));
+  const p = pricing.data;
 
   return (
     <div className="p-6 space-y-6 bg-[#F8FAFC] min-h-screen text-slate-800 font-sans">
-      <div className="flex justify-between items-center border-b pb-4 border-slate-200">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 flex items-center gap-2">
-            <SettingsIcon className="w-6 h-6 text-slate-700" /> Cashier Station Preferences
-          </h1>
-          <p className="text-xs text-slate-500 font-medium">Configure receipt printer hardware, taxes, and payment terminal parameters.</p>
-        </div>
-        {savedSuccess && (
-          <div className="px-3 py-1.5 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm">
-            <CheckCircle2 className="w-4 h-4" /> Preferences Saved Successfully!
-          </div>
-        )}
-      </div>
-
-      <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
-        {/* Terminal Hardware Settings */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-          <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2 border-b pb-2">
-            <Printer className="w-4 h-4 text-amber-500" /> Hardware & Printer Configuration
-          </h3>
-
-          <div className="space-y-3 text-xs">
+      <PageHeader icon={SettingsIcon} color="text-slate-500" title="Cashier Settings" subtitle="Saved on this device only." />
+      <div className="max-w-xl space-y-4">
+        <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <CreditCard className="w-5 h-5 text-blue-500 mt-0.5" />
             <div>
-              <label className="block font-semibold text-slate-600 mb-1">Station Identifier</label>
-              <input
-                type="text"
-                value={stationId}
-                onChange={(e) => setStationId(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-slate-900"
-              />
-            </div>
-
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-              <div>
-                <p className="font-bold text-slate-800">Auto-Print Receipt on Checkout</p>
-                <p className="text-[10px] text-slate-400">Instantly send slip to thermal printer upon payment completion.</p>
-              </div>
-              <input
-                type="checkbox"
-                checked={autoPrint}
-                onChange={(e) => setAutoPrint(e.target.checked)}
-                className="w-4 h-4 accent-emerald-600 cursor-pointer"
-              />
-            </div>
-
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-              <div>
-                <p className="font-bold text-slate-800">Automatic Cash Drawer Kick</p>
-                <p className="text-[10px] text-slate-400">Open drawer automatically when cash payment is selected.</p>
-              </div>
-              <input
-                type="checkbox"
-                checked={cashDrawerOpen}
-                onChange={(e) => setCashDrawerOpen(e.target.checked)}
-                className="w-4 h-4 accent-emerald-600 cursor-pointer"
-              />
+              <p className="font-bold text-sm text-slate-900">Default payment method</p>
+              <p className="text-[11px] text-slate-400">Pre-selected when you take a payment.</p>
             </div>
           </div>
+          <select value={prefs.defaultMethod} onChange={(e) => update({ defaultMethod: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold">
+            {PAYMENT_METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+          </select>
         </div>
 
-        {/* Financial & Tax Defaults */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
-          <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2 border-b pb-2">
-            <DollarSign className="w-4 h-4 text-emerald-500" /> Financial & Tax Defaults
-          </h3>
-
-          <div className="space-y-3 text-xs">
+        <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <Printer className="w-5 h-5 text-emerald-500 mt-0.5" />
             <div>
-              <label className="block font-semibold text-slate-600 mb-1">Default Sales Tax Rate (%)</label>
-              <input
-                type="number"
-                value={taxRate}
-                onChange={(e) => setTaxRate(e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block font-semibold text-slate-600 mb-1">Default Payment Gateway Mode</label>
-              <select className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none font-bold text-slate-900">
-                <option>Live Production (Stripe / Terminal)</option>
-                <option>Test Simulation Mode</option>
-              </select>
+              <p className="font-bold text-sm text-slate-900">Show the receipt after full payment</p>
+              <p className="text-[11px] text-slate-400">Opens the printable receipt as soon as a bill is paid in full.</p>
             </div>
           </div>
-        </div>
-
-        <div className="md:col-span-2 flex justify-end">
-          <button
-            type="submit"
-            className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md cursor-pointer transition-all"
-          >
-            Save Changes
+          <button role="switch" aria-checked={prefs.autoReceipt} onClick={() => update({ autoReceipt: !prefs.autoReceipt })}
+            className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${prefs.autoReceipt ? "bg-emerald-500" : "bg-slate-300"}`}>
+            <span className={`block w-5 h-5 rounded-full bg-white transition-transform ${prefs.autoReceipt ? "translate-x-5" : ""}`} />
           </button>
         </div>
-      </form>
+
+        <div className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex items-start gap-3">
+          <Percent className="w-5 h-5 text-amber-500 mt-0.5" />
+          <div>
+            <p className="font-bold text-sm text-slate-900">Restaurant pricing (set by the manager)</p>
+            <ErrorBox message={pricing.error} onRetry={pricing.reload} />
+            {p && (
+              <p className="text-xs font-medium text-slate-600 mt-1">
+                Tax {p.taxRate}% · Delivery fee {formatMoney(p.deliveryFee)} · Currency {p.currency}
+              </p>
+            )}
+            <p className="text-[11px] text-slate-400 mt-1">Every bill uses the tax rate the order was placed with. You cannot change prices or tax at the till.</p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
-export default CashierSettings;
+export default Settings;

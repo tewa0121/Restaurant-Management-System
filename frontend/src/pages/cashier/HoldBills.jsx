@@ -1,50 +1,57 @@
 // src/pages/cashier/HoldBills.jsx
-import React, { useState } from 'react';
-import { Clock, Play, Trash2 } from 'lucide-react';
+// Bills parked for later (for example, the guest went to get their wallet).
+import React, { useState } from "react";
+import { Pause, Play } from "lucide-react";
+import { billing, formatMoney, useLoad } from "../../hooks/useBilling";
+import { PageHeader, ErrorBox, Loading, Empty, when, tableText } from "../../components/billing/BillingUI";
 
 export function HoldBills() {
-  const [heldBills, setHeldBills] = useState([
-    { id: '#BILL-145', table: 'Table 2', customer: 'David Miller', reason: 'Customer stepped out to take a phone call', amount: '$45.00' },
-    { id: '#BILL-142', table: 'Table 4', customer: 'Sophia Turner', reason: 'Split payment discussion pending', amount: '$82.50' },
-  ]);
+  const { data, loading, error, reload } = useLoad(() => billing.listInvoices({ status: "held", limit: 100 }), [], 15000);
+  const [actionError, setActionError] = useState("");
 
-  const resumeBill = (id) => {
-    setHeldBills(prev => prev.filter(b => b.id !== id));
+  const resume = async (bill) => {
+    setActionError("");
+    try {
+      await billing.resume(bill.id);
+      reload(true);
+    } catch (err) {
+      setActionError(err.message);
+    }
   };
 
+  const bills = data || [];
   return (
     <div className="p-6 space-y-6 bg-[#F8FAFC] min-h-screen text-slate-800 font-sans">
-      <div className="border-b pb-4 border-slate-200">
-        <h1 className="text-xl font-black text-slate-900 flex items-center gap-2">
-          <Clock className="w-6 h-6 text-amber-500" /> Held / Paused Bills
-        </h1>
-        <p className="text-xs text-slate-500 font-medium">Resume or void transactions that were placed on hold.</p>
-      </div>
-
-      <div className="space-y-3 max-w-3xl">
-        {heldBills.map(h => (
-          <div key={h.id} className="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between text-xs">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-blue-600">{h.id}</span>
-                <span className="font-black text-slate-900">{h.table}</span>
-                <span className="text-slate-400 font-medium">({h.customer})</span>
+      <PageHeader icon={Pause} color="text-amber-500" title="Held Bills" subtitle="Parked bills cannot be paid until you resume them." />
+      <ErrorBox message={error || actionError} onRetry={reload} />
+      {loading && !data ? (
+        <Loading />
+      ) : bills.length === 0 ? (
+        <Empty>No held bills. Use the pause button on an active bill to park it here.</Empty>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {bills.map((b) => (
+            <div key={b.id} className="p-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+              <div className="flex justify-between items-start">
+                <span className="font-bold text-blue-600 text-xs">{b.invoiceNumber}</span>
+                <span className="text-[10px] text-slate-400">{when(b.createdAt)}</span>
               </div>
-              <p className="text-slate-600 font-medium mt-1">Reason: <span className="italic">{h.reason}</span></p>
+              <div>
+                <h3 className="font-black text-slate-900">{b.orderType === "dine_in" ? tableText(b.tables) : b.orderType.replace("_", " ")}</h3>
+                <p className="text-xs text-slate-500 font-medium">Order {b.orderNumber}{b.customer?.name ? ` • ${b.customer.name}` : ""}</p>
+              </div>
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                <span className="font-black text-slate-900">{formatMoney(b.balance)}</span>
+                <button onClick={() => resume(b)} className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs cursor-pointer flex items-center gap-1">
+                  <Play className="w-3.5 h-3.5" /> Resume
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-3">
-              <span className="font-black text-slate-900 text-sm">{h.amount}</span>
-              <button
-                onClick={() => resumeBill(h.id)}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl flex items-center gap-1 cursor-pointer shadow-sm"
-              >
-                <Play className="w-3 h-3 fill-current" /> Resume
-              </button>
-            </div>
-          </div>
-        ))}
-        {heldBills.length === 0 && <div className="text-center py-12 text-slate-400 font-bold text-xs">No held bills at the moment.</div>}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
+
+export default HoldBills;

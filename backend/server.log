@@ -1,0 +1,726 @@
+🚀 Server running on http://localhost:5000
+✅ Connected to MySQL database successfully.
+🚀 Restaurant Database schema created successfully!
+🌱 Seed data verified! (Demo login accounts ready: admin@resto.com, manager@resto.com, waiter@resto.com, cashier@resto.com, kitchen@resto.com, customer@resto.com with password 'password123')
+⚡ Performance optimization indexes verified and active!
+GET /health
+GET /api/menu
+POST /api/auth/login
+POST /api/orders
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu
+GET /api/menu/categories
+POST /api/auth/register
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders
+GET /api/orders?limit=50
+GET /api/orders?limit=50
+GET /api/orders/2
+GET /api/orders?limit=50
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+POST /api/auth/login
+GET /api/orders?limit=100
+GET /api/tables
+GET /api/tables
+GET /api/orders?limit=100
+GET /api/orders/1
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders/2
+GET /api/menu
+GET /api/orders?limit=100
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders?limit=100
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders?limit=100
+GET /api/orders/2
+GET /api/orders/1
+POST /api/orders
+GET /api/orders?limit=100
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+GET /api/tables
+GET /api/orders?limit=100
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders?limit=100
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+PATCH /api/orders/3/status
+GET /api/orders?limit=100
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+PATCH /api/orders/1/status
+GET /api/orders?limit=100
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders?limit=100
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders?limit=100
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders?limit=100
+GET /api/orders/3
+GET /api/orders/1
+GET /api/orders/2
+GET /api/menu
+GET /api/orders?limit=100
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+POST /api/orders
+GET /api/orders?limit=100
+GET /api/orders/4
+GET /api/orders/2
+GET /api/orders/3
+GET /api/orders/1
+GET /api/tables
+GET /api/orders?limit=100
+GET /api/orders/4
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders?limit=100
+GET /api/orders/4
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders?limit=100
+GET /api/orders/4
+GET /api/orders/3
+GET /api/orders/2
+GET /api/orders/1
+GET /api/orders?limit=100
+GET /api/orders/4
+GET /api/orders/3
+GET /api/orders/1
+GET /api/orders/2
+GET /api/orders?limit=100
+GET /api/orders/4
+GET /api/orders/1
+GET /api/orders/2
+GET /api/orders/3
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+POST /api/auth/login
+GET /api/orders?limit=100
+GET /api/orders?limit=100
+GET /api/tables?mine=true
+GET /api/tables?mine=true
+GET /api/tables
+GET /api/menu
+GET /api/tables
+GET /api/menu
+GET /api/orders?limit=100
+GET /api/orders?limit=100
+GET /api/orders?limit=100
+GET /api/orders?limit=100
+GET /api/tables
+GET /api/tables
+GET /api/menu
+GET /api/menu/categories
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/menu
+GET /api/menu/categories
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+POST /api/auth/login
+GET /api/orders?limit=100&status=ready
+GET /api/orders?limit=100&status=ready
+GET /api/orders?limit=100&status=preparing
+GET /api/orders?limit=100&status=preparing
+GET /api/orders?limit=100&status=pending
+GET /api/orders?limit=100&status=pending
+GET /api/orders/2
+GET /api/orders/4
+GET /api/orders/4
+GET /api/orders/2
+GET /api/orders?limit=100&status=pending
+GET /api/orders/2
+GET /api/orders/4
+GET /api/orders?limit=100&status=pending
+GET /api/orders/2
+GET /api/orders/4
+GET /api/orders?limit=100&status=pending
+GET /api/orders/2
+GET /api/orders/4
+GET /api/orders?limit=100&status=pending
+GET /api/orders/2
+GET /api/orders/4
+GET /api/orders?limit=100&status=pending
+GET /api/orders?limit=100&status=pending
+GET /api/orders/2
+GET /api/orders/4
+GET /api/orders/4
+GET /api/orders/2
+GET /api/orders?limit=100&status=pending
+GET /api/orders/2
+GET /api/orders/4
+PATCH /api/orders/2/status
+GET /api/orders?limit=100&status=pending
+GET /api/orders/4
+GET /api/orders?limit=100&status=pending
+GET /api/orders/4
+PATCH /api/orders/4/status
+GET /api/orders?limit=100&status=pending
+GET /api/orders?limit=100&status=pending
+GET /api/orders?limit=100&status=pending
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/menu/categories
+GET /api/menu
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/menu
+GET /api/menu/categories
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+POST /api/auth/login
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders/quote
+POST /api/orders
+GET /api/orders?limit=50
+GET /api/orders?limit=50
+GET /api/orders/5
+GET /api/menu
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu/categories
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+POST /api/auth/login
+GET /api/orders?limit=100&status=pending
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+DELETE /api/menu/
+GET /api/menu/
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/menu/
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/auth/login
+POST /api/auth/login
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+POST /api/auth/login
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/orders?limit=100&status=pending
+GET /api/orders/5
+GET /api/menu/categories
+GET /api/menu/categories
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/menu
+GET /api/menu
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu/categories
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu/categories
+GET /api/menu
+GET /api/menu/categories
+POST /api/auth/login
+POST /api/auth/login
+POST /api/orders/quote
+GET /api/orders?limit=50
+GET /api/orders?limit=50
+POST /api/orders/quote
+POST /api/orders
+GET /api/orders?limit=50
+GET /api/orders?limit=50
+GET /api/orders/6
+GET /api/vip/me
+TypeError: vipService.customerIdForUser is not a function
+    at exports.getMine (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\vipController.js:11:41)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\middleware\roleMiddleware.js:45:14
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at exports.verifyToken (C:\Users\Getaw\Documents\restorant-manegment\backend\middleware\authMiddleware.js:37:5)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+GET /api/vip/me
+TypeError: vipService.customerIdForUser is not a function
+    at exports.getMine (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\vipController.js:11:41)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\middleware\roleMiddleware.js:45:14
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at exports.verifyToken (C:\Users\Getaw\Documents\restorant-manegment\backend\middleware\authMiddleware.js:37:5)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+GET /api/vip/me
+TypeError: vipService.customerIdForUser is not a function
+    at exports.getMine (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\vipController.js:11:41)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\middleware\roleMiddleware.js:45:14
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at exports.verifyToken (C:\Users\Getaw\Documents\restorant-manegment\backend\middleware\authMiddleware.js:37:5)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+GET /api/vip/me
+TypeError: vipService.customerIdForUser is not a function
+    at exports.getMine (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\vipController.js:11:41)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\middleware\roleMiddleware.js:45:14
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at exports.verifyToken (C:\Users\Getaw\Documents\restorant-manegment\backend\middleware\authMiddleware.js:37:5)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)
+GET /api/auth/me
+TypeError: Cannot read properties of undefined (reading 'id')
+    at exports.getMe (C:\Users\Getaw\Documents\restorant-manegment\backend\controllers\authController.js:64:60)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:149:13)
+    at Route.dispatch (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\route.js:119:3)
+    at Layer.handle [as handle_request] (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\layer.js:95:5)
+    at C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:284:15
+    at Function.process_params (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:346:12)
+    at next (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:280:10)
+    at Function.handle (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:175:3)
+    at router (C:\Users\Getaw\Documents\restorant-manegment\backend\node_modules\express\lib\router\index.js:47:12)

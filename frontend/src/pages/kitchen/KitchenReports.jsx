@@ -1,114 +1,159 @@
-// src/pages/kitchen/KitchenReports.jsx
-import React, { useState } from 'react';
-import { BarChart2, Download, CheckCircle2, Loader2, FileText } from 'lucide-react';
+// // src/pages/kitchen/KitchenReports.jsx - orders cooked per day and the most cooked dishes
+// import React, { useState } from 'react';
+// import { FileText } from 'lucide-react';
+// import kitchenApi from '../../services/kitchenApi';
+// import useKitchenData from '../../hooks/useKitchenData';
+// // import { PageShell, ErrorBanner, Loading, Empty, card, minutesLabel } from '../../components/kitchen/KitchenUi';
+
+// export default function KitchenReports() {
+  
+//   // const { data, loading, error, setError } = useKitchenData(() => kitchenApi.performance(days), { interval: 0, deps: [days] });
+
+//   return (
+//     <PageShell
+//       icon={FileText}
+//       title="Kitchen Reports"
+//       subtitle="What the kitchen cooked."
+//       actions={
+//         <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2">
+//           <option value={7}>Last 7 days</option>
+//           <option value={14}>Last 14 days</option>
+//           <option value={30}>Last 30 days</option>
+//         </select>
+//       }
+//     >
+//       <ErrorBanner message={error} onClose={() => setError('')} />
+//       {loading && !data ? (
+//         <Loading />
+//       ) : !data || data.daily.length === 0 ? (
+//         <Empty text="No cooked orders in this period yet." />
+//       ) : (
+//         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+//           <div className={`${card} !p-0 overflow-x-auto lg:col-span-2`}>
+//             <table className="w-full text-xs">
+//               <thead>
+//                 <tr className="text-left text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-800">
+//                   <th className="p-3">Day</th>
+//                   <th className="p-3">Orders cooked</th>
+//                   <th className="p-3">Average cooking</th>
+//                   <th className="p-3">Average wait before cooking</th>
+//                 </tr>
+//               </thead>
+//               <tbody>
+//                 {data.daily.map((d) => (
+//                   <tr key={String(d.day)} className="border-b border-slate-50 dark:border-slate-800/60">
+//                     <td className="p-3 font-bold">{String(d.day).slice(0, 10)}</td>
+//                     <td className="p-3">{d.orders}</td>
+//                     <td className="p-3">{minutesLabel(d.avgCookingMinutes)}</td>
+//                     <td className="p-3">{minutesLabel(d.avgWaitMinutes)}</td>
+//                   </tr>
+//                 ))}
+//               </tbody>
+//             </table>
+//           </div>
+//           <div className={`${card} space-y-3`}>
+//             <h2 className="text-sm font-black">Most cooked dishes</h2>
+//             {data.topDishes.length === 0 ? (
+//               <p className="text-xs text-slate-400">No data.</p>
+//             ) : (
+//               data.topDishes.map((d, idx) => (
+//                 <div key={d.name} className="flex justify-between text-xs">
+//                   <span>{idx + 1}. {d.name}</span>
+//                   <span className="font-bold text-emerald-600">{d.quantity}</span>
+//                 </div>
+//               ))
+//             )}
+//           </div>
+//         </div>
+//       )}
+//     </PageShell>
+//   );
+// }
+
+
+
+// src/pages/kitchen/KitchenReports.jsx - orders cooked per day and the most cooked dishes
+import React, { useCallback, useEffect, useState } from 'react';
+import { FileText } from 'lucide-react';
+import apiService from '../../services/api';
+import { PageShell, ErrorBanner, Loading, Empty, card, minutesLabel } from '../../components/kitchen/KitchenUi';
 
 export default function KitchenReports() {
-  const [downloadingId, setDownloadingId] = useState(null);
-  const [successId, setSuccessId] = useState(null);
-
-  const reportsList = [
-    { id: 1, title: 'Daily Kitchen Output Summary', desc: 'Total dishes prepared, peak rush hour metrics, and ingredient consumption counts.', type: 'PDF / CSV', category: 'Operations' },
-    { id: 2, title: 'Chef Preparation Speed Audit', desc: 'Average processing duration per meal category and individual chef performance metrics.', type: 'PDF', category: 'Performance' },
-    { id: 3, title: 'Kitchen Wastage & Spoilage Log', desc: 'Expired ingredients, spilled inventory items, and discarded preparation waste.', type: 'Excel / PDF', category: 'Inventory' },
-    { id: 4, title: 'Recipe Demand Trends', desc: 'Most ordered menu items, ingredient turnover frequencies, and seasonal demand shifts.', type: 'PDF / CSV', category: 'Analytics' },
-  ];
-
-  const handleDownloadReport = (report) => {
-    setDownloadingId(report.id);
-    setTimeout(() => {
-      setDownloadingId(null);
-      setSuccessId(report.id);
-
-      // Reliable data-uri anchor file download simulation
-      const reportText = `========================================
-RESTOKITCHEN - OFFICIAL KITCHEN REPORT
-========================================
-Title: ${report.title.toUpperCase()}
-Category: ${report.category}
-Generated Date: ${new Date().toLocaleString()}
-Status: VERIFIED & AUDITED
-----------------------------------------
-Description: ${report.desc}
-
-[AUDIT SUMMARY]
-- Total Tickets Processed: 82 Orders
-- Average Turnaround Time: 18 minutes
-- Efficiency Rating: 92% (Excellent)
-
-End of Report. RestoManager Kitchen Division.
-========================================`;
-
-      const encodedUri = 'data:text/plain;charset=utf-8,' + encodeURIComponent(reportText);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `${report.title.toLowerCase().replace(/\s+/g, '_')}_report.txt`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      setTimeout(() => setSuccessId(null), 4000);
-    }, 1200);
-  };
+  const [days, setDays] = useState(7);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const load = useCallback(async () => {
+    try {
+      setData(await apiService.getKitchenPerformance(days));
+      setError('');
+    } catch (err) {
+      setError(err.message || 'Could not load data.');
+    }
+  }, [days]);
+  useEffect(() => {
+    load();
+    return undefined;
+  }, [load]);
+  const loading = data === null;
+  const reload = load;
 
   return (
-    <div className="p-6 space-y-6 bg-slate-50 dark:bg-slate-950 min-h-screen text-slate-800 dark:text-slate-100">
-      <div className="flex justify-between items-center border-b pb-4 border-slate-200 dark:border-slate-800">
-        <div>
-          <h1 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <BarChart2 className="w-6 h-6 text-emerald-500" /> Kitchen Reports & Audits
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Generate, review, and export kitchen operations reports.</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {reportsList.map(report => {
-          const isDownloading = downloadingId === report.id;
-          const isSuccess = successId === report.id;
-
-          return (
-            <div key={report.id} className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 flex flex-col justify-between">
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-[10px] font-bold bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 rounded-full uppercase text-slate-600 dark:text-slate-300">
-                    {report.category}
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-400">{report.type}</span>
+    <PageShell
+      icon={FileText}
+      title="Kitchen Reports"
+      subtitle="What the kitchen cooked."
+      actions={
+        <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2">
+          <option value={7}>Last 7 days</option>
+          <option value={14}>Last 14 days</option>
+          <option value={30}>Last 30 days</option>
+        </select>
+      }
+    >
+      <ErrorBanner message={error} onClose={() => setError('')} />
+      {loading && !data ? (
+        <Loading />
+      ) : !data || data.daily.length === 0 ? (
+        <Empty text="No cooked orders in this period yet." />
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className={`${card} !p-0 overflow-x-auto lg:col-span-2`}>
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-left text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                  <th className="p-3">Day</th>
+                  <th className="p-3">Orders cooked</th>
+                  <th className="p-3">Average cooking</th>
+                  <th className="p-3">Average wait before cooking</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.daily.map((d) => (
+                  <tr key={String(d.day)} className="border-b border-slate-50 dark:border-slate-800/60">
+                    <td className="p-3 font-bold">{String(d.day).slice(0, 10)}</td>
+                    <td className="p-3">{d.orders}</td>
+                    <td className="p-3">{minutesLabel(d.avgCookingMinutes)}</td>
+                    <td className="p-3">{minutesLabel(d.avgWaitMinutes)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className={`${card} space-y-3`}>
+            <h2 className="text-sm font-black">Most cooked dishes</h2>
+            {data.topDishes.length === 0 ? (
+              <p className="text-xs text-slate-400">No data.</p>
+            ) : (
+              data.topDishes.map((d, idx) => (
+                <div key={d.name} className="flex justify-between text-xs">
+                  <span>{idx + 1}. {d.name}</span>
+                  <span className="font-bold text-emerald-600">{d.quantity}</span>
                 </div>
-                <h3 className="font-bold text-sm text-slate-800 dark:text-white">{report.title}</h3>
-                <p className="text-[11px] text-slate-400 leading-relaxed">{report.desc}</p>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-                <button
-                  type="button"
-                  disabled={isDownloading}
-                  onClick={() => handleDownloadReport(report)}
-                  className={`w-full py-2.5 px-4 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                    isSuccess 
-                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400' 
-                      : 'bg-slate-100 dark:bg-slate-800 hover:bg-emerald-600 hover:text-white text-slate-700 dark:text-slate-200'
-                  }`}
-                >
-                  {isDownloading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-emerald-500" /> Generating Report...
-                    </>
-                  ) : isSuccess ? (
-                    <>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Downloaded Successfully!
-                    </>
-                  ) : (
-                    <>
-                      <Download className="w-4 h-4 text-emerald-500" /> Export Report
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </PageShell>
   );
 }

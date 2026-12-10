@@ -65,23 +65,30 @@ export function CustomerLayout({ children, context }) {
 // ==========================================
 function StaffPortalLayout({ role, children, context }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const portal = PORTALS[role] || PORTALS.admin;
+
+  // On a phone the button opens the drawer; on a computer it hides/shows the sidebar.
+  const handleMenuClick = () => {
+    if (window.matchMedia('(min-width: 768px)').matches) setIsCollapsed((v) => !v);
+    else setIsMobileMenuOpen(true);
+  };
 
   return (
     <ThemeLayout>
-      <div className="flex flex-row h-screen w-full overflow-hidden relative bg-gray-50 dark:bg-[#070D19] font-sans">
-        <ResponsiveSidebar isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)}>
+      <div className="flex flex-row h-screen w-full overflow-hidden relative bg-[#F6F7FB] dark:bg-[#070D19] font-sans">
+        <ResponsiveSidebar
+          variant="staff"
+          collapsed={isCollapsed}
+          isOpen={isMobileMenuOpen}
+          onClose={() => setIsMobileMenuOpen(false)}
+        >
           <StaffSidebarContent role={role} onCloseMobile={() => setIsMobileMenuOpen(false)} />
         </ResponsiveSidebar>
 
         <div className="flex-1 flex flex-col min-w-0 h-screen relative overflow-hidden">
-          <PortalHeader
-            title={portal.portalTitle}
-            subtitle={portal.subtitle}
-            roleName={portal.roleName}
-            onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
-          />
-          <main className="flex-1 p-4 sm:p-6 overflow-y-auto bg-gray-50 dark:bg-[#070D19] text-gray-900 dark:text-slate-100">
+          <PortalHeader role={role} roleName={portal.roleName} onMenuClick={handleMenuClick} />
+          <main className="flex-1 p-4 sm:p-6 overflow-y-auto bg-[#F6F7FB] dark:bg-[#070D19] text-gray-900 dark:text-slate-100">
             <Suspense fallback={<PageLoader />}>
               {children || <Outlet context={context} />}
             </Suspense>

@@ -32,35 +32,44 @@ export const statusClass = (status) => STATUS_STYLE[String(status || '').toLower
 export const makeFormatAmount = (currency = 'ETB') => (value) =>
   `${currency} ${(Number(value) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-export const compactNumber = (value) => (value >= 1000 ? `${Math.round((value / 1000) * 10) / 10}K` : String(value));
+// 1250 -> "1.3K", 437.67 -> "438"
+export const compactNumber = (value) =>
+  value >= 1000 ? `${Math.round((value / 1000) * 10) / 10}K` : String(Math.round(Number(value) || 0));
 
-export const firstNameOf = (user, fallback = 'there') =>
-  String(user?.name || user?.fullName || fallback).trim().split(/\s+/)[0] || fallback;
+// "System Admin" is an account name, not a person: greet with the fallback instead.
+const GENERIC_FIRST_NAMES = ['system'];
+
+export const firstNameOf = (user, fallback = 'there') => {
+  const first = String(user?.name || user?.fullName || '').trim().split(/\s+/)[0] || '';
+  if (!first || GENERIC_FIRST_NAMES.includes(first.toLowerCase())) return fallback;
+  return first;
+};
 
 export const isUrl = (value) => typeof value === 'string' && /^(https?:\/\/|\/)/.test(value);
 
-export function ViewAll({ onClick, label = 'View All' }) {
+export function ViewAll({ onClick, label = 'View All', accentClass = 'text-emerald-600 dark:text-emerald-400' }) {
   return (
-    <button type="button" onClick={onClick} className="text-sm font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">
+    <button type="button" onClick={onClick} className={`text-sm font-bold hover:underline cursor-pointer ${accentClass}`}>
       {label}
     </button>
   );
 }
 
-// invertTrend: for numbers where "up" is bad (for example refunds)
+// invertTrend: for numbers where "up" is bad (for example refunds).
+// The text drops below the icon when the card is too narrow, so nothing is cut off.
 export function StatCard({ icon: Icon, tone, label, value, change, trend, note, invertTrend = false }) {
   const up = trend === 'up';
   const down = trend === 'down';
   const good = invertTrend ? down : up;
   const bad = invertTrend ? up : down;
   return (
-    <div className={`${cardClass} p-4 flex items-start gap-3`}>
-      <span className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${TONES[tone]}`}>
-        <Icon size={22} />
+    <div className={`${cardClass} p-4 flex flex-wrap items-center gap-x-3 gap-y-2`}>
+      <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${TONES[tone]}`}>
+        <Icon size={20} />
       </span>
-      <div className="min-w-0">
-        <p className="text-sm text-gray-500 dark:text-slate-400">{label}</p>
-        <p className="text-2xl font-black text-gray-900 dark:text-white truncate">{value}</p>
+      <div className="flex-1 min-w-[7.5rem]">
+        <p className="text-sm text-gray-500 dark:text-slate-400 leading-tight">{label}</p>
+        <p className="text-xl font-black text-gray-900 dark:text-white break-words">{value}</p>
         {change ? (
           <p className={`text-sm font-bold flex items-center gap-1 ${good ? 'text-emerald-600' : bad ? 'text-rose-600' : 'text-gray-500'}`}>
             {up && <ArrowUp size={14} />}

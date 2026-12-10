@@ -156,6 +156,11 @@ export function CustomerSidebarContent({ onCloseMobile }) {
 // ==========================================
 // STAFF SIDEBAR CONTENT (driven by PORTALS config)
 // ==========================================
+const NAV_SCROLLBAR =
+  '[scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.3)_transparent] ' +
+  '[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent ' +
+  '[&::-webkit-scrollbar-thumb]:bg-white/25 [&::-webkit-scrollbar-thumb]:rounded-full';
+
 export function StaffSidebarContent({ role, onCloseMobile }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -207,7 +212,10 @@ export function StaffSidebarContent({ role, onCloseMobile }) {
       </div>
 
       {/* navigation */}
-      <nav className="flex-1 min-h-0 overflow-y-auto px-3 pb-3" aria-label={`${portal.roleName} navigation`}>
+      <nav
+        className={`flex-1 min-h-0 overflow-y-auto px-3 pb-3 ${NAV_SCROLLBAR}`}
+        aria-label={`${portal.roleName} navigation`}
+      >
         {portal.sections.map((section, idx) => (
           <div key={idx} className={section.title ? 'mt-5' : 'mt-1'}>
             {section.title && (

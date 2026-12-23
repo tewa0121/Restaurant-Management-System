@@ -74,7 +74,7 @@ router.post(
       ...employeeFields,
       createLogin: { type: 'boolean', default: false },
       loginRole: { type: 'string', maxLength: 50, label: 'Login role' },
-      password: { type: 'string', trim: false, minLength: 6, maxLength: 128, label: 'Password' },
+      password: { type: 'string', trim: false, strongPassword: true, minLength: 8, maxLength: 128, label: 'Password' },
     },
   }),
   controller.create

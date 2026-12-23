@@ -46,7 +46,7 @@ router.post(
       ...accountFields,
       email: { type: 'email', required: true, label: 'Email' },
       username: { type: 'string', minLength: 3, maxLength: 50, pattern: /^[a-zA-Z0-9._-]+$/, label: 'Username' },
-      password: { type: 'string', trim: false, minLength: 6, maxLength: 128, label: 'Password' },
+      password: { type: 'string', trim: false, strongPassword: true, minLength: 8, maxLength: 128, label: 'Password' },
     },
   }),
   controller.create
@@ -77,7 +77,7 @@ router.put(
   authorize(ROLES.ADMIN),
   validate({
     params: idParam,
-    body: { password: { type: 'string', required: true, trim: false, minLength: 6, maxLength: 128, label: 'Password' } },
+    body: { password: { type: 'string', required: true, trim: false, strongPassword: true, minLength: 8, maxLength: 128, label: 'Password' } },
   }),
   controller.resetPassword
 );

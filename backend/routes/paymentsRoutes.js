@@ -21,7 +21,7 @@ router.post(
       method: { type: 'string', required: true, maxLength: 30, label: 'Payment method' },
       amount: { ...money, label: 'Amount' },
       tendered: { ...money, label: 'Cash tendered' },
-      transactionId: { type: 'string', maxLength: 100, label: 'Transaction reference' },
+      transactionId: { type: 'string', minLength: 6, maxLength: 64, pattern: /^[A-Za-z0-9][A-Za-z0-9._\-/]{5,63}$/, patternMessage: 'Transaction reference must be 6-64 letters, digits or - . _ /', label: 'Transaction reference' },
     },
   }),
   controller.pay

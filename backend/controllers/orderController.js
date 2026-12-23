@@ -1,3 +1,4 @@
+const { withIdempotency } = require('../utils/idempotency');
 const OrderService = require('../services/orderService');
 const asyncHandler = require('../utils/asyncHandler');
 const { ok, list } = require('../utils/response');
@@ -7,7 +8,10 @@ exports.preview = asyncHandler(async (req, res) => {
 });
 
 exports.create = asyncHandler(async (req, res) => {
-  ok(res, await OrderService.create(req.body, req.user), { message: 'Order placed successfully.' }, 201);
+  const { value, replayed } = await withIdempotency(req.user.id, req.get('Idempotency-Key'), () =>
+    OrderService.create(req.body, req.user)
+  );
+  ok(res, value, { message: replayed ? 'This order was already placed.' : 'Order placed successfully.' }, replayed ? 200 : 201);
 });
 
 exports.list = asyncHandler(async (req, res) => {

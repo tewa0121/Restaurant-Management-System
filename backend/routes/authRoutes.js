@@ -13,6 +13,12 @@ const loginLimiter = createRateLimiter({
   keyFn: (req) => `${req.ip}:${String((req.body && req.body.email) || '').toLowerCase()}`,
 });
 
+const loginIpLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  message: 'Too many login attempts from this network. Please try again later.',
+});
+
 const resetLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 10,
@@ -21,6 +27,7 @@ const resetLimiter = createRateLimiter({
 
 router.post(
   '/login',
+  loginIpLimiter,
   loginLimiter,
   validate({
     body: {
@@ -39,7 +46,7 @@ router.post(
     body: {
       fullName: { type: 'string', required: true, minLength: 2, maxLength: 100, label: 'Full name' },
       email: { type: 'email', required: true, label: 'Email' },
-      password: { type: 'string', required: true, trim: false, minLength: 8, maxLength: 128, label: 'Password' },
+      password: { type: 'string', required: true, trim: false, strongPassword: true, minLength: 8, maxLength: 128, label: 'Password' },
       phone: { type: 'string', maxLength: 20, label: 'Phone' },
     },
   }),
@@ -59,7 +66,7 @@ router.post(
   validate({
     body: {
       token: { type: 'string', required: true, maxLength: 128, label: 'Reset token' },
-      password: { type: 'string', required: true, trim: false, minLength: 8, maxLength: 128, label: 'Password' },
+      password: { type: 'string', required: true, trim: false, strongPassword: true, minLength: 8, maxLength: 128, label: 'Password' },
     },
   }),
   controller.resetPassword
@@ -101,7 +108,7 @@ router.put(
   validate({
     body: {
       currentPassword: { type: 'string', required: true, trim: false, label: 'Current password' },
-      newPassword: { type: 'string', required: true, trim: false, minLength: 8, maxLength: 128, label: 'New password' },
+      newPassword: { type: 'string', required: true, trim: false, strongPassword: true, minLength: 8, maxLength: 128, label: 'New password' },
     },
   }),
   controller.changePassword

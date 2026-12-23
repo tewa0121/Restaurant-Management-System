@@ -1,11 +1,27 @@
 require('dotenv').config();
 
-if (!process.env.JWT_SECRET) {
+// Every date boundary ("today", report ranges, promo validity) must mean the restaurant's
+// local day, not whatever timezone the host happens to run in. Ethiopia is UTC+3, no DST.
+process.env.TZ = process.env.APP_TIMEZONE || 'Africa/Addis_Ababa';
+
+const PLACEHOLDER_SECRETS = ['change-me', 'changeme', 'secret', 'your-secret', 'your_jwt_secret'];
+const jwtSecret = process.env.JWT_SECRET || '';
+if (!jwtSecret) {
   throw new Error('JWT_SECRET is missing. Set it in backend/.env before starting the server.');
+}
+if (process.env.NODE_ENV === 'production') {
+  if (jwtSecret.length < 32 || PLACEHOLDER_SECRETS.some((p) => jwtSecret.toLowerCase().includes(p))) {
+    throw new Error('JWT_SECRET is too weak for production. Use at least 32 random characters (openssl rand -hex 48).');
+  }
+  if (process.env.SEED_DEMO === 'true') {
+    throw new Error('SEED_DEMO=true would create demo accounts with a known password. Disable it in production.');
+  }
 }
 
 const db = require('./config/database');
 const app = require('./app');
+const { runMigrations } = require('./config/migrate');
+const { purgeOldKeys } = require('./utils/idempotency');
 
 const PORT = Number(process.env.PORT) || 5000;
 const HOST = process.env.HOST || 'localhost';
@@ -34,6 +50,11 @@ async function start() {
     if (!ready) {
       console.warn('Database schema is not fully seeded yet. Continuing anyway.');
     }
+
+    const migrated = await runMigrations();
+    if (migrated.length) console.log(`Applied migrations: ${migrated.join(', ')}`);
+    await purgeOldKeys().catch(() => {});
+    setInterval(() => purgeOldKeys().catch(() => {}), 6 * 60 * 60 * 1000).unref();
 
     const server = app.listen(PORT, () => {
       console.log(`API running on http://${HOST}:${PORT}`);

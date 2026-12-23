@@ -11,7 +11,7 @@ const DashboardModel = {
     const [rows] = await db.query(
       `SELECT DATE_FORMAT(p.paid_at, '%Y-%m-%d') AS day, SUM(p.amount) AS total
        FROM payments p JOIN invoices i ON i.id = p.invoice_id JOIN orders o ON o.id = i.order_id
-       WHERE o.restaurant_id = ? AND ${PAID} AND DATE(p.paid_at) BETWEEN ? AND ?
+       WHERE o.restaurant_id = ? AND ${PAID} AND p.paid_at >= ? AND p.paid_at < DATE_ADD(?, INTERVAL 1 DAY)
        GROUP BY DATE_FORMAT(p.paid_at, '%Y-%m-%d')`,
       [restaurantId, from, to]
     );
@@ -22,7 +22,7 @@ const DashboardModel = {
     const [rows] = await db.query(
       `SELECT DATE_FORMAT(r.processed_at, '%Y-%m-%d') AS day, SUM(r.amount) AS total
        FROM refunds r JOIN invoices i ON i.id = r.invoice_id JOIN orders o ON o.id = i.order_id
-       WHERE o.restaurant_id = ? AND r.status = 'approved' AND DATE(r.processed_at) BETWEEN ? AND ?
+       WHERE o.restaurant_id = ? AND r.status = 'approved' AND r.processed_at >= ? AND r.processed_at < DATE_ADD(?, INTERVAL 1 DAY)
        GROUP BY DATE_FORMAT(r.processed_at, '%Y-%m-%d')`,
       [restaurantId, from, to]
     );
@@ -33,9 +33,9 @@ const DashboardModel = {
     const [rows] = await db.query(
       `SELECT HOUR(p.paid_at) AS hour, SUM(p.amount) AS total
        FROM payments p JOIN invoices i ON i.id = p.invoice_id JOIN orders o ON o.id = i.order_id
-       WHERE o.restaurant_id = ? AND ${PAID} AND DATE(p.paid_at) = ?
+       WHERE o.restaurant_id = ? AND ${PAID} AND p.paid_at >= ? AND p.paid_at < DATE_ADD(?, INTERVAL 1 DAY)
        GROUP BY HOUR(p.paid_at)`,
-      [restaurantId, day]
+      [restaurantId, day, day]
     );
     return rows;
   },
@@ -44,7 +44,7 @@ const DashboardModel = {
     const [rows] = await db.query(
       `SELECT p.payment_method, SUM(p.amount) AS total, COUNT(*) AS count
        FROM payments p JOIN invoices i ON i.id = p.invoice_id JOIN orders o ON o.id = i.order_id
-       WHERE o.restaurant_id = ? AND ${PAID} AND DATE(p.paid_at) BETWEEN ? AND ?
+       WHERE o.restaurant_id = ? AND ${PAID} AND p.paid_at >= ? AND p.paid_at < DATE_ADD(?, INTERVAL 1 DAY)
        GROUP BY p.payment_method ORDER BY total DESC`,
       [restaurantId, from, to]
     );
@@ -58,7 +58,7 @@ const DashboardModel = {
        JOIN orders o ON o.id = oi.order_id
        JOIN menu_items mi ON mi.id = oi.menu_item_id
        JOIN menu_categories c ON c.id = mi.category_id
-       WHERE o.restaurant_id = ? AND o.status <> 'cancelled' AND DATE(o.ordered_at) BETWEEN ? AND ?
+       WHERE o.restaurant_id = ? AND o.status <> 'cancelled' AND o.ordered_at >= ? AND o.ordered_at < DATE_ADD(?, INTERVAL 1 DAY)
        GROUP BY c.id, c.name ORDER BY total DESC`,
       [restaurantId, from, to]
     );
@@ -66,7 +66,7 @@ const DashboardModel = {
   },
 
   async countOrders(from, to, { statuses, waiterId } = {}) {
-    const where = ['o.restaurant_id = ?', "o.status <> 'cancelled'", 'DATE(o.ordered_at) BETWEEN ? AND ?'];
+    const where = ['o.restaurant_id = ?', "o.status <> 'cancelled'", 'o.ordered_at >= ? AND o.ordered_at < DATE_ADD(?, INTERVAL 1 DAY)'];
     const params = [restaurantId, from, to];
     if (statuses) {
       where.push('o.status IN (?)');
@@ -107,8 +107,8 @@ const DashboardModel = {
       params.push(waiterId);
     }
     if (day) {
-      where.push('DATE(o.ordered_at) = ?');
-      params.push(day);
+      where.push('o.ordered_at >= ? AND o.ordered_at < DATE_ADD(?, INTERVAL 1 DAY)');
+      params.push(day, day);
     }
     const [rows] = await db.query(
       `SELECT o.id, o.order_number, o.order_type, o.status, o.total_amount, o.ordered_at, o.waiter_id,
@@ -133,9 +133,9 @@ const DashboardModel = {
               (SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi WHERE oi.order_id = o.id) AS item_count,
               ${TABLES_SUBQUERY} AS table_numbers
        FROM orders o JOIN kitchen_queue kq ON kq.order_id = o.id
-       WHERE o.restaurant_id = ? AND o.status <> 'cancelled' AND kq.cooking_finished_at IS NOT NULL AND DATE(kq.cooking_finished_at) = ?
+       WHERE o.restaurant_id = ? AND o.status <> 'cancelled' AND kq.cooking_finished_at IS NOT NULL AND kq.cooking_finished_at >= ? AND kq.cooking_finished_at < DATE_ADD(?, INTERVAL 1 DAY)
        ORDER BY kq.cooking_finished_at DESC, o.id DESC`,
-      [restaurantId, day]
+      [restaurantId, day, day]
     );
     return rows;
   },
@@ -164,7 +164,7 @@ const DashboardModel = {
   async customerCounts(sinceDay) {
     const [[row]] = await db.query(
       `SELECT COUNT(*) AS total,
-              COALESCE(SUM(CASE WHEN DATE(registered_at) >= ? THEN 1 ELSE 0 END), 0) AS recent
+              COALESCE(SUM(CASE WHEN registered_at >= ? THEN 1 ELSE 0 END), 0) AS recent
        FROM customers`,
       [sinceDay]
     );
@@ -182,8 +182,8 @@ const DashboardModel = {
     const [[today]] = await db.query(
       `SELECT COUNT(*) AS count, COALESCE(SUM(i.total), 0) AS total
        FROM invoices i JOIN orders o ON o.id = i.order_id
-       WHERE o.restaurant_id = ? AND DATE(i.generated_at) = ?`,
-      [restaurantId, day]
+       WHERE o.restaurant_id = ? AND i.generated_at >= ? AND i.generated_at < DATE_ADD(?, INTERVAL 1 DAY)`,
+      [restaurantId, day, day]
     );
     const [[pending]] = await db.query(
       `SELECT COUNT(*) AS count FROM invoices i JOIN orders o ON o.id = i.order_id
@@ -228,7 +228,7 @@ const DashboardModel = {
     const [[row]] = await db.query(
       `SELECT COALESCE(SUM(r.amount), 0) AS total
        FROM refunds r JOIN invoices i ON i.id = r.invoice_id JOIN orders o ON o.id = i.order_id
-       WHERE o.restaurant_id = ? AND r.status = 'approved' AND DATE(r.processed_at) BETWEEN ? AND ?`,
+       WHERE o.restaurant_id = ? AND r.status = 'approved' AND r.processed_at >= ? AND r.processed_at < DATE_ADD(?, INTERVAL 1 DAY)`,
       [restaurantId, from, to]
     );
     return Number(row.total);
@@ -284,14 +284,14 @@ const DashboardModel = {
 
   async waiterToday(waiterId, day) {
     const filter = waiterId ? 'AND o.waiter_id = ?' : '';
-    const params = waiterId ? [restaurantId, waiterId, day] : [restaurantId, day];
+    const params = waiterId ? [restaurantId, waiterId, day, day] : [restaurantId, day, day];
     const [[row]] = await db.query(
       `SELECT COUNT(*) AS taken,
               COALESCE(SUM(CASE WHEN o.status IN ('served', 'completed') THEN 1 ELSE 0 END), 0) AS served,
               COALESCE(SUM(CASE WHEN o.status = 'completed' THEN o.total_amount ELSE 0 END), 0) AS revenue,
               AVG(CASE WHEN o.status IN ('served', 'completed') THEN TIMESTAMPDIFF(MINUTE, o.ordered_at, o.updated_at) END) AS avg_minutes
        FROM orders o
-       WHERE o.restaurant_id = ? ${filter} AND o.status <> 'cancelled' AND DATE(o.ordered_at) = ?`,
+       WHERE o.restaurant_id = ? ${filter} AND o.status <> 'cancelled' AND o.ordered_at >= ? AND o.ordered_at < DATE_ADD(?, INTERVAL 1 DAY)`,
       params
     );
     return row;
@@ -311,7 +311,7 @@ const DashboardModel = {
        LEFT JOIN (
          SELECT oi.menu_item_id, SUM(oi.quantity) AS qty
          FROM order_items oi JOIN orders o ON o.id = oi.order_id
-         WHERE o.status <> 'cancelled' AND DATE(o.ordered_at) >= ?
+         WHERE o.status <> 'cancelled' AND o.ordered_at >= ?
          GROUP BY oi.menu_item_id
        ) s ON s.menu_item_id = i.id
        WHERE i.restaurant_id = ? AND i.is_available = TRUE AND c.is_active = TRUE

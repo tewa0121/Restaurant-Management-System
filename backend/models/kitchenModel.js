@@ -4,7 +4,7 @@ const db = require('../config/database');
 // working unchanged once the multi-restaurant columns are removed (step 6).
 
 const FINISHED = `o.status <> 'cancelled' AND kq.cooking_started_at IS NOT NULL AND kq.cooking_finished_at IS NOT NULL
-  AND DATE(kq.cooking_finished_at) BETWEEN ? AND ?`;
+  AND kq.cooking_finished_at >= ? AND kq.cooking_finished_at < DATE_ADD(?, INTERVAL 1 DAY)`;
 
 const KitchenModel = {
   // One row per day with the number of finished tickets, dishes and prep timing.
@@ -67,7 +67,7 @@ const KitchenModel = {
               MAX(m.created_at) AS last_at,
               SUBSTRING_INDEX(GROUP_CONCAT(m.note ORDER BY m.created_at DESC SEPARATOR '||'), '||', 1) AS last_note
        FROM stock_movements m JOIN ingredients g ON g.id = m.ingredient_id
-       WHERE m.movement_type = 'adjustment' AND m.quantity < 0 AND DATE(m.created_at) BETWEEN ? AND ?
+       WHERE m.movement_type = 'adjustment' AND m.quantity < 0 AND m.created_at >= ? AND m.created_at < DATE_ADD(?, INTERVAL 1 DAY)
        GROUP BY g.id, g.name, g.unit
        ORDER BY quantity DESC, g.name`,
       [from, to]
@@ -84,7 +84,7 @@ const KitchenModel = {
        JOIN orders o ON o.id = oi.order_id
        JOIN menu_items mi ON mi.id = oi.menu_item_id
        JOIN menu_categories c ON c.id = mi.category_id
-       WHERE o.status <> 'cancelled' AND DATE(o.ordered_at) BETWEEN ? AND ?
+       WHERE o.status <> 'cancelled' AND o.ordered_at >= ? AND o.ordered_at < DATE_ADD(?, INTERVAL 1 DAY)
        GROUP BY mi.id, mi.name, c.name
        ORDER BY quantity DESC, mi.name LIMIT ?`,
       [from, to, limit]

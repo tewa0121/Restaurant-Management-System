@@ -41,15 +41,15 @@ function buildFilters({ statuses, type, tableId, waiterId, customerId, date, fro
     params.push(customerId);
   }
   if (date) {
-    where.push('DATE(o.ordered_at) = ?');
-    params.push(date);
+    where.push('o.ordered_at >= ? AND o.ordered_at < DATE_ADD(?, INTERVAL 1 DAY)');
+    params.push(date, date);
   }
   if (from) {
-    where.push('DATE(o.ordered_at) >= ?');
+    where.push('o.ordered_at >= ?');
     params.push(from);
   }
   if (to) {
-    where.push('DATE(o.ordered_at) <= ?');
+    where.push('o.ordered_at < DATE_ADD(?, INTERVAL 1 DAY)');
     params.push(to);
   }
   if (search) {

@@ -164,6 +164,21 @@ async function consumeForOrder(conn, orderId) {
   await announceLowStock(events);
 }
 
+// Puts back whatever an order consumed. Called when an order is cancelled after cooking started.
+async function restoreForOrder(conn, orderId) {
+  const used = await InventoryModel.usageForOrder(orderId, conn);
+  for (const row of used) {
+    if (Number(row.consumed) <= 0) continue;
+    await applyMovement(conn, {
+      ingredientId: row.ingredient_id,
+      type: 'adjustment',
+      quantity: round2(Number(row.consumed)),
+      referenceId: `order-cancel:${orderId}`,
+      note: 'Stock restored: order cancelled',
+    });
+  }
+}
+
 const requireIngredient = async (id) => {
   const row = await InventoryModel.findById(id);
   if (!row) throw new AppError('Ingredient not found.', 404, 'INGREDIENT_NOT_FOUND');
@@ -192,6 +207,7 @@ const InventoryService = {
   toIngredientDto,
   applyMovement,
   consumeForOrder,
+  restoreForOrder,
   announceLowStock,
 
   async list({ search, status, supplierId, page, limit }) {
@@ -319,8 +335,8 @@ const InventoryService = {
   async addMovement(id, body, actor) {
     const existing = await requireIngredient(id);
     const type = normalizeEnum(body.type, MOVEMENT_TYPES, 'Type');
-    if (['purchase', 'return'].includes(type) && !hasRole(actor, managers)) {
-      throw new AppError('Only a manager can record purchases or returns.', 403, 'FORBIDDEN');
+    if (['purchase', 'return', 'adjustment'].includes(type) && !hasRole(actor, managers)) {
+      throw new AppError('Only a manager can record purchases, returns or stock adjustments.', 403, 'FORBIDDEN');
     }
     if (type !== 'adjustment' && body.quantity <= 0) {
       throw new AppError('The quantity must be greater than zero.', 422, 'VALIDATION_ERROR');

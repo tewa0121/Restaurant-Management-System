@@ -4,6 +4,20 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
+const COMMON_PASSWORDS = new Set([
+  'password1', 'password12', 'password123', 'password1234', 'qwerty123', 'qwerty1234', 'abc12345',
+  'abcd1234', '12345678a', 'a1234567', 'admin123', 'admin1234', 'welcome1', 'welcome123', 'letmein123',
+  'iloveyou1', 'changeme1', 'resto123', 'restaurant1', 'restaurant123',
+]);
+
+// Returns a short reason when the password is too weak, or null when it is acceptable.
+const passwordProblem = (value) => {
+  if (typeof value !== 'string' || value.length < 8) return 'must be at least 8 characters';
+  if (!/[A-Za-z]/.test(value) || !/\d/.test(value)) return 'must contain at least one letter and one number';
+  if (COMMON_PASSWORDS.has(value.toLowerCase())) return 'is too common. Choose something harder to guess';
+  return null;
+};
+
 const isEmpty = (value) =>
   value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
 
@@ -52,6 +66,10 @@ function validateValue(raw, rule, label, path) {
       }
       if (rule.maxLength !== undefined && value.length > rule.maxLength) {
         return fail(path, `${label} must be at most ${rule.maxLength} characters`);
+      }
+      if (rule.strongPassword) {
+        const problem = passwordProblem(value);
+        if (problem) return fail(path, `${label} ${problem}`);
       }
       break;
     }
@@ -161,4 +179,4 @@ function validate(schemas) {
 
 const idParam = { id: { type: 'integer', required: true, min: 1 } };
 
-module.exports = { validate, validateObject, idParam };
+module.exports = { validate, validateObject, idParam, passwordProblem };

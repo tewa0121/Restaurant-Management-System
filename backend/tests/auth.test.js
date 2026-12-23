@@ -4,6 +4,24 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
 
 const request = require('supertest');
 const app = require('../app');
+const db = require('../config/database');
+
+// On a fresh database the schema is created asynchronously at import time, so wait for it.
+beforeAll(async () => {
+  for (let i = 0; i < 80; i += 1) {
+    try {
+      const [[row]] = await db.query('SELECT COUNT(*) AS total FROM roles');
+      if (Number(row.total) >= 6) return;
+    } catch (err) {
+      // schema not created yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+}, 60000);
+
+afterAll(async () => {
+  await db.end();
+});
 
 describe('health', () => {
   it('GET /api/health returns ok', async () => {

@@ -13,6 +13,7 @@ const { withTransaction } = require('../utils/transaction');
 const { logActivity } = require('../utils/activityLog');
 const { notifyUsers, notifyRoles } = require('../utils/notify');
 const InventoryService = require('./inventoryService');
+const InvoiceModel = require('../models/invoiceModel');
 const { toOffset, pageMeta } = require('../utils/pagination');
 const { normalizeEnum, titleCase } = require('../utils/enums');
 const { hasRole } = require('../middleware/roleMiddleware');
@@ -386,6 +387,18 @@ async function changeStatusLocked(order, next) {
   });
 }
 
+// A cancelled dine-in order must not leave its table stuck as "occupied".
+async function freeTablesOfOrder(conn, orderId) {
+  const tables = await OrderModel.tablesForOrders([orderId], conn);
+  for (const entry of tables) {
+    const table = await TableModel.lockById(entry.id, conn);
+    if (!table || table.status !== 'occupied') continue;
+    if (await InvoiceModel.tableHasOtherOpenOrders(entry.id, orderId, conn)) continue;
+    await TableModel.releaseAssignments(entry.id, conn);
+    await TableModel.setStatus(entry.id, 'cleaning', conn);
+  }
+}
+
 async function applyStatus(conn, order, next) {
   if (next === 'preparing') {
     await OrderModel.setItemsStatusFrom(order.id, ['pending', 'ready'], 'preparing', 0, conn);
@@ -393,10 +406,13 @@ async function applyStatus(conn, order, next) {
   } else if (next === 'ready') {
     await OrderModel.setItemsStatusFrom(order.id, ['pending', 'preparing'], 'ready', 100, conn);
     await OrderModel.finishCooking(order.id, conn);
-  } else if (next === 'completed' && order.customer_id) {
-    await OrderModel.bumpCustomerStats(order.customer_id, Number(order.total_amount), conn);
-  } else if (next === 'cancelled' && order.discount_id) {
-    await DiscountModel.adjustUsed(order.discount_id, -1, conn);
+  } else if (next === 'completed') {
+    if (order.customer_id) await OrderModel.bumpCustomerStats(order.customer_id, Number(order.total_amount), conn);
+    await freeTablesOfOrder(conn, order.id);
+  } else if (next === 'cancelled') {
+    if (order.discount_id) await DiscountModel.adjustUsed(order.discount_id, -1, conn);
+    await InventoryService.restoreForOrder(conn, order.id);
+    await freeTablesOfOrder(conn, order.id);
   }
    if (['preparing', 'ready', 'served', 'completed'].includes(next)) await InventoryService.consumeForOrder(conn, order.id);
   await OrderModel.setStatus(order.id, next, conn);
@@ -648,6 +664,17 @@ const OrderService = {
     }
     if (!hasRole(actor, TRANSITION_ROLES[next])) {
       throw new AppError('You do not have permission to make this status change.', 403, 'FORBIDDEN');
+    }
+
+    if (next === 'completed' || next === 'cancelled') {
+      const invoice = await InvoiceModel.findLatestByOrder(order.id);
+      const managerOverride = hasRole(actor, [ROLES.MANAGER, ROLES.ADMIN]);
+      if (next === 'completed' && !managerOverride && !(invoice && invoice.status === 'paid')) {
+        throw new AppError('An order can only be completed once its invoice is fully paid. Take payment first.', 409, 'PAYMENT_REQUIRED');
+      }
+      if (next === 'cancelled' && invoice && Number(invoice.paid_amount) > 0 && invoice.status !== 'refunded') {
+        throw new AppError('This order has payments on it. Refund them before cancelling the order.', 409, 'HAS_PAYMENTS');
+      }
     }
 
     await changeStatusLocked(order, next);

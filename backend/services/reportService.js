@@ -29,9 +29,12 @@ const ReportService = {
 
     const totalOrders = Number(orders.total) - Number(orders.cancelled);
     const completed = Number(orders.completed);
-    const sales = round2(Number(orders.sales));
+    // grossSales = value billed on completed orders; sales = grossSales minus refunds approved in
+    // the same period, so it can no longer exceed what the dashboard reports as net revenue.
+    const grossSales = round2(Number(orders.sales));
     const collected = sumRows(payments);
     const refunded = sumRows(refunds);
+    const sales = round2(grossSales - refunded);
     const reservationCounts = {};
     reservations.forEach((row) => {
       reservationCounts[row.status] = Number(row.total);
@@ -43,6 +46,7 @@ const ReportService = {
       completedOrders: completed,
       cancelledOrders: Number(orders.cancelled),
       sales,
+      grossSales,
       tax: round2(Number(orders.tax)),
       discounts: round2(Number(orders.discount)),
       averageOrderValue: completed ? round2(sales / completed) : 0,

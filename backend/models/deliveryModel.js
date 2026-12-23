@@ -33,8 +33,8 @@ function buildFilters({ status, driverId, date, search }) {
     params.push(driverId);
   }
   if (date) {
-    where.push('DATE(o.ordered_at) = ?');
-    params.push(date);
+    where.push('o.ordered_at >= ? AND o.ordered_at < DATE_ADD(?, INTERVAL 1 DAY)');
+    params.push(date, date);
   }
   if (search) {
     const term = likeTerm(search);

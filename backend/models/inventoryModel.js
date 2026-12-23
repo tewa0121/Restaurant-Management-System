@@ -149,11 +149,11 @@ const InventoryModel = {
       params.push(type);
     }
     if (from) {
-      where.push('DATE(m.created_at) >= ?');
+      where.push('m.created_at >= ?');
       params.push(from);
     }
     if (to) {
-      where.push('DATE(m.created_at) <= ?');
+      where.push('m.created_at < DATE_ADD(?, INTERVAL 1 DAY)');
       params.push(to);
     }
     if (search) {
@@ -232,6 +232,18 @@ const InventoryModel = {
        JOIN modifier_ingredients r ON r.modifier_id = oim.modifier_id
        WHERE oi.order_id = ?`,
       [orderId, orderId]
+    );
+    return rows;
+  },
+
+  async usageForOrder(orderId, conn) {
+    const [rows] = await exec(conn).query(
+      `SELECT m.ingredient_id, -SUM(m.quantity) AS consumed
+       FROM stock_movements m
+       JOIN order_items oi ON m.reference_id = CONCAT('order-item:', oi.id)
+       WHERE oi.order_id = ? AND m.movement_type = 'usage'
+       GROUP BY m.ingredient_id`,
+      [orderId]
     );
     return rows;
   },

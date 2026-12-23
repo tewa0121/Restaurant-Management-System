@@ -6,8 +6,8 @@ const exec = (conn) => conn || db;
 
 const SELECT_INVOICE = `
   SELECT i.id, i.order_id, i.invoice_number, i.subtotal, i.tax, i.discount, i.total, i.paid_amount, i.balance,
-         i.status, i.generated_by, i.generated_at,
-         o.order_number, o.order_type, o.status AS order_status, o.customer_id, o.waiter_id,
+         i.status, i.generated_by, i.generated_at, i.original_total, i.refunded_total,
+         o.orde-r_number, o.order_type, o.status AS order_status, o.customer_id, o.waiter_id,
          CONCAT(c.first_name, ' ', c.last_name) AS customer_name,
          CONCAT(g.first_name, ' ', g.last_name) AS generated_by_name,
          (SELECT GROUP_CONCAT(t.table_number ORDER BY t.id SEPARATOR ', ')
@@ -44,15 +44,15 @@ function buildInvoiceFilters({ status, orderId, customerId, date, from, to, sear
     params.push(customerId);
   }
   if (date) {
-    where.push('DATE(i.generated_at) = ?');
-    params.push(date);
+    where.push('i.generated_at >= ? AND i.generated_at < DATE_ADD(?, INTERVAL 1 DAY)');
+    params.push(date, date);
   }
   if (from) {
-    where.push('DATE(i.generated_at) >= ?');
+    where.push('i.generated_at >= ?');
     params.push(from);
   }
   if (to) {
-    where.push('DATE(i.generated_at) <= ?');
+    where.push('i.generated_at < DATE_ADD(?, INTERVAL 1 DAY)');
     params.push(to);
   }
   if (search) {
@@ -85,15 +85,15 @@ function buildPaymentFilters({ invoiceId, method, status, receivedBy, date, from
     params.push(receivedBy);
   }
   if (date) {
-    where.push('DATE(p.paid_at) = ?');
-    params.push(date);
+    where.push('p.paid_at >= ? AND p.paid_at < DATE_ADD(?, INTERVAL 1 DAY)');
+    params.push(date, date);
   }
   if (from) {
-    where.push('DATE(p.paid_at) >= ?');
+    where.push('p.paid_at >= ?');
     params.push(from);
   }
   if (to) {
-    where.push('DATE(p.paid_at) <= ?');
+    where.push('p.paid_at < DATE_ADD(?, INTERVAL 1 DAY)');
     params.push(to);
   }
   if (search) {
@@ -169,7 +169,11 @@ const InvoiceModel = {
   },
 
   async updateTotal(id, total, conn) {
-    await exec(conn).query('UPDATE invoices SET total = ? WHERE id = ?', [total, id]);
+    // original_total and refunded_total are assigned before total so they read the pre-refund value.
+    await exec(conn).query(
+      'UPDATE invoices SET original_total = COALESCE(original_total, total), refunded_total = refunded_total + (total - ?), total = ? WHERE id = ?',
+      [total, total, id]
+    );
   },
 
   async updatePaymentState(id, { paidAmount, status }, conn) {

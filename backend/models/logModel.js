@@ -31,11 +31,11 @@ function buildFilters({ search, userId, activityType, entityType, from, to }) {
     params.push(entityType);
   }
   if (from) {
-    where.push('DATE(l.created_at) >= ?');
+    where.push('l.created_at >= ?');
     params.push(from);
   }
   if (to) {
-    where.push('DATE(l.created_at) <= ?');
+    where.push('l.created_at < DATE_ADD(?, INTERVAL 1 DAY)');
     params.push(to);
   }
 

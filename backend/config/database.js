@@ -11,7 +11,19 @@ const dbConnection = mysql.createPool({
   port: process.env.DB_PORT,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
-  connectionLimit: 10,
+  connectionLimit: Number(process.env.DB_POOL_SIZE) || 10,
+  // Keep MySQL's NOW()/CURDATE() in the same timezone as Node so both agree on "today".
+  timezone: 'local',
+});
+
+const sessionOffset = () => {
+  const mins = -new Date().getTimezoneOffset();
+  const sign = mins >= 0 ? '+' : '-';
+  const abs = Math.abs(mins);
+  return `${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+};
+dbConnection.on('connection', (conn) => {
+  conn.query(`SET time_zone = '${sessionOffset()}'`);
 });
 
 // ==============================

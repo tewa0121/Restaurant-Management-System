@@ -65,7 +65,7 @@ export const CartProvider = ({ children }) => {
       return parsed
         .filter((i) => Number.isInteger(Number(i?.id)) && Number(i.id) >= 1)
         .map(normalizeLine);
-    } catch (e) {
+    } catch {
       return [];
     }
   });

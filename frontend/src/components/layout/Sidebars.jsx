@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/I18nContext';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Utensils, UtensilsCrossed, X, Tag, LogOut, ChevronRight } from 'lucide-react';
@@ -64,6 +65,7 @@ export function ResponsiveSidebar({ isOpen, onClose, children, variant = 'custom
 // CUSTOMER SIDEBAR CONTENT
 // ==========================================
 export function CustomerSidebarContent({ onCloseMobile }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const [restaurantName, setRestaurantName] = useState('');
@@ -126,7 +128,7 @@ export function CustomerSidebarContent({ onCloseMobile }) {
                 }`}
               >
                 <Icon size={16} className="shrink-0" />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t(item.label)}</span>
               </button>
             );
           })}
@@ -162,6 +164,7 @@ const NAV_SCROLLBAR =
   '[&::-webkit-scrollbar-thumb]:bg-white/25 [&::-webkit-scrollbar-thumb]:rounded-full';
 
 export function StaffSidebarContent({ role, onCloseMobile }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const auth = useAuth();
@@ -219,7 +222,7 @@ export function StaffSidebarContent({ role, onCloseMobile }) {
         {portal.sections.map((section, idx) => (
           <div key={idx} className={section.title ? 'mt-5' : 'mt-1'}>
             {section.title && (
-              <h2 className="text-xs font-bold text-slate-400 tracking-wider px-3 mb-2 uppercase">{section.title}</h2>
+              <h2 className="text-xs font-bold text-slate-400 tracking-wider px-3 mb-2 uppercase">{t(section.title)}</h2>
             )}
             <div className="space-y-1">
               {section.items.map((item) => {
@@ -237,7 +240,7 @@ export function StaffSidebarContent({ role, onCloseMobile }) {
                   >
                     <span className="flex items-center gap-3 min-w-0">
                       <Icon size={18} className="shrink-0" />
-                      <span className="truncate">{item.label}</span>
+                      <span className="truncate">{t(item.label)}</span>
                     </span>
                     <ChevronRight size={14} className="shrink-0 opacity-60" aria-hidden="true" />
                   </button>
@@ -254,7 +257,7 @@ export function StaffSidebarContent({ role, onCloseMobile }) {
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
           >
             <LogOut size={18} className="shrink-0" />
-            <span>Logout</span>
+            <span>{t('Logout')}</span>
           </button>
         </div>
       </nav>
@@ -266,7 +269,7 @@ export function StaffSidebarContent({ role, onCloseMobile }) {
           <div className="min-w-0 leading-tight">
             <p className="font-bold text-sm truncate">{userName}</p>
             <p className="text-xs text-slate-300 truncate">
-              {role === 'admin' ? user?.email || portal.roleName : portal.roleName}
+              {role === 'admin' ? user?.email || t(portal.roleName) : t(portal.roleName)}
             </p>
             {role !== 'admin' && (
               <p className={`text-xs font-semibold flex items-center gap-1.5 mt-0.5 ${theme.online}`}>

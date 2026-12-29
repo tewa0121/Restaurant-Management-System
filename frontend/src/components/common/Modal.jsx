@@ -26,7 +26,9 @@ export default function Modal({
   const titleId = useId();
   const panelRef = useRef(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   const requestClose = () => {
     if (typeof onCloseRef.current === 'function') onCloseRef.current();

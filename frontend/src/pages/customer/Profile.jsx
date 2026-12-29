@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { User, Save } from 'lucide-react';
 import authService from '../../services/authService';
-import http from '../../services/http';
+import api from '../../services/api';
 
 export default function CustomerProfile() {
   const [profile, setProfile] = useState({ name: '', email: '', phone: '' });
@@ -42,14 +42,14 @@ export default function CustomerProfile() {
     setMsg('');
     setError('');
     try {
-      await http.put('/auth/profile', {
+      await api.put('/auth/profile', {
         fullName: profile.name.trim(),
         phone: profile.phone.trim() || undefined,
       });
       setMsg('Profile updated.');
       setTimeout(() => setMsg(''), 2500);
     } catch (err) {
-      setError(err?.response?.data?.message || err.message || 'Failed to update profile.');
+      setError(err?.message || 'Failed to update profile.');
     } finally {
       setSaving(false);
     }

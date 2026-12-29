@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { User, Mail, Phone, Lock, Eye, EyeOff, ArrowLeft, Loader2 } from 'lucide-react';
 import { registerRequest } from '../../services/authService';
-import { getErrorMessage } from '../../services/http';
 import { useAuth } from '../../context/AuthContext';
 import { takeReturnPath } from '../../utils/returnTo';
 
@@ -75,7 +74,7 @@ export default function SignUp() {
         navigate('/admin', { replace: true });
       }
     } catch (err) {
-      setError(getErrorMessage(err, 'Could not create your account.') || err?.message);
+      setError(err?.message || 'Could not create your account.');
     } finally {
       setLoading(false);
     }

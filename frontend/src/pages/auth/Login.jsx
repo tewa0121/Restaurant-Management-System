@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/I18nContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, LogIn, Apple, ShieldCheck, Clock, BarChart3, Smartphone } from 'lucide-react';
@@ -66,6 +67,7 @@ const SOCIAL_PROVIDERS = [
 ];
 
 export default function Login() {
+  const { t } = useI18n();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -188,8 +190,8 @@ export default function Login() {
             className="w-full max-w-[440px] bg-white px-6 py-8 sm:px-9 sm:py-10 rounded-2xl border border-slate-100 shadow-[0_8px_30px_rgba(15,23,42,0.06)] space-y-5"
           >
             <div className="text-center space-y-1.5">
-              <h1 className="text-3xl font-extrabold text-navy">Welcome Back!</h1>
-              <p className="text-slate-500 text-[15px]">Sign in to your account to continue</p>
+              <h1 className="text-3xl font-extrabold text-navy">{t('Welcome Back!')}</h1>
+              <p className="text-slate-500 text-[15px]">{t('Sign in to your account to continue')}</p>
             </div>
 
             {error && (
@@ -200,7 +202,7 @@ export default function Login() {
 
             <div className="space-y-1.5">
               <label htmlFor="login-email" className="block font-semibold text-navy">
-                Email Address
+                {t('Email Address')}
               </label>
               <div className="relative">
                 <Mail className="w-[18px] h-[18px] text-brand absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -211,7 +213,7 @@ export default function Login() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email"
+                  placeholder={t('Enter your email')}
                   className="w-full pl-11 pr-3 h-12 bg-white border border-slate-200 rounded-lg outline-none focus:border-brand focus:ring-1 focus:ring-brand/40 placeholder:text-slate-400"
                 />
               </div>
@@ -219,7 +221,7 @@ export default function Login() {
 
             <div className="space-y-1.5">
               <label htmlFor="login-password" className="block font-semibold text-navy">
-                Password
+                {t('Password')}
               </label>
               <div className="relative">
                 <Lock className="w-[18px] h-[18px] text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -230,13 +232,13 @@ export default function Login() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={t('Enter your password')}
                   className="w-full pl-11 pr-12 h-12 bg-white border border-slate-200 rounded-lg outline-none focus:border-brand focus:ring-1 focus:ring-brand/40 placeholder:text-slate-400"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? t('Hide password') : t('Show password')}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
@@ -252,10 +254,10 @@ export default function Login() {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded accent-brand"
                 />
-                <span>Remember me</span>
+                <span>{t('Remember me')}</span>
               </label>
               <Link to="/forgot-password" className="text-brand font-semibold hover:underline">
-                Forgot Password?
+                {t('Forgot Password?')}
               </Link>
             </div>
 
@@ -265,7 +267,7 @@ export default function Login() {
               className="w-full h-12 inline-flex items-center justify-center gap-2 bg-brand hover:bg-brand-dark disabled:opacity-60 text-white rounded-lg font-bold cursor-pointer transition"
             >
               <LogIn className="w-4 h-4" />
-              <span>{loading ? 'Signing in...' : 'Login'}</span>
+              <span>{loading ? t('Signing in...') : t('Login')}</span>
             </button>
 
             <div className="flex items-center gap-4 text-slate-400">

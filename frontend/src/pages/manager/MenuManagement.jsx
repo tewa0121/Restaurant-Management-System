@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { UtensilsCrossed, Plus, Search, Trash2, X } from 'lucide-react';
+import { UtensilsCrossed, Plus, Search, Trash2, X, Tags } from 'lucide-react';
+import CategoryManager from '../../components/menu/CategoryManager';
 import menuService from '../../services/menuService';
 
 export default function MenuManagement() {
@@ -10,6 +11,14 @@ export default function MenuManagement() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [conflictItem, setConflictItem] = useState(null);
+  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
+
+  // Reloads categories after the manager changes them; a newly created one is selected in the item form.
+  const refreshCategories = async (created) => {
+    const fresh = await menuService.getCategories({ includeInactive: true });
+    setCategories(fresh);
+    if (created?.id) setFormData((prev) => ({ ...prev, categoryId: String(created.id) }));
+  };
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -25,7 +34,7 @@ export default function MenuManagement() {
     try {
       const [items, cats] = await Promise.all([
         menuService.getMenuItems({ limit: 200 }),
-        menuService.getCategories().catch(() => []),
+        menuService.getCategories({ includeInactive: true }).catch(() => []),
       ]);
       setMenuItems(items);
       setCategories(cats);
@@ -132,6 +141,13 @@ export default function MenuManagement() {
               className="pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none"
             />
           </div>
+          <button
+            type="button"
+            onClick={() => setIsCategoriesOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 border border-gray-200 text-gray-700 rounded-xl text-xs font-bold cursor-pointer hover:bg-gray-50"
+          >
+            <Tags className="w-4 h-4" /> <span>Categories</span>
+          </button>
           <button
             type="button"
             onClick={() => setIsAddOpen(true)}
@@ -253,17 +269,27 @@ export default function MenuManagement() {
                   />
                 </div>
                 <div>
-                  <label className="font-bold block mb-1">CATEGORY</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-bold block">CATEGORY</label>
+                    <button type="button" onClick={() => setIsCategoriesOpen(true)} className="text-emerald-600 font-bold text-[11px] hover:underline cursor-pointer">
+                      + New category
+                    </button>
+                  </div>
                   <select
                     value={formData.categoryId}
+                    required
                     onChange={(e) => setFormData({ ...formData, categoryId: e.target.value })}
                     className="w-full px-3 py-2 bg-gray-50 border rounded-xl outline-none"
                   >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
+                    {categories.length === 0 && <option value="">No categories yet: add one first</option>}
+                    {categories
+                      .filter((c) => c.isActive !== false || String(c.id) === String(formData.categoryId))
+                      .map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                          {c.isActive === false ? ' (hidden)' : ''}
+                        </option>
+                      ))}
                   </select>
                 </div>
               </div>
@@ -287,6 +313,12 @@ export default function MenuManagement() {
           </div>
         </div>
       )}
+      <CategoryManager
+        isOpen={isCategoriesOpen}
+        onClose={() => setIsCategoriesOpen(false)}
+        categories={categories}
+        onChanged={refreshCategories}
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Trash2, Edit, X, Search } from 'lucide-react';
+import { Plus, Trash2, Edit, X, Search, Tags } from 'lucide-react';
+import CategoryManager from '../../components/menu/CategoryManager';
 import menuService from '../../services/menuService';
 
 export default function MenuManagement() {
@@ -25,6 +26,17 @@ export default function MenuManagement() {
     imageUrl: '',
     isAvailable: true,
   });
+
+  const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
+
+  // Reloads categories after the manager changes them; a newly created one is selected in the item form.
+  const refreshCategories = async (created) => {
+    const fresh = await menuService.getCategories({ includeInactive: true });
+    setCategories(fresh);
+    if (created?.id) {
+      setFormData((prev) => ({ ...prev, categoryId: created.id, category: created.name }));
+    }
+  };
 
   const loadData = async () => {
     setLoading(true);
@@ -174,14 +186,24 @@ export default function MenuManagement() {
             Manage food items, pricing, availability, and categories.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleOpenAdd}
-          className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/20 transition cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Menu Item</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsCategoriesOpen(true)}
+            className="flex items-center space-x-2 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-gray-50 dark:hover:bg-gray-800 transition cursor-pointer"
+          >
+            <Tags className="w-4 h-4" />
+            <span>Categories</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleOpenAdd}
+            className="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg shadow-emerald-600/20 transition cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Menu Item</span>
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -336,7 +358,12 @@ export default function MenuManagement() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold block mb-1">CATEGORY</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-bold block">CATEGORY</label>
+                    <button type="button" onClick={() => setIsCategoriesOpen(true)} className="text-emerald-600 font-bold text-[11px] hover:underline cursor-pointer">
+                      + New category
+                    </button>
+                  </div>
                   {categories.length > 0 ? (
                     <select
                       value={formData.categoryId}
@@ -351,11 +378,14 @@ export default function MenuManagement() {
                       }}
                       className="w-full px-3 py-2 bg-gray-50 dark:bg-[#0b1d3a] border border-gray-200 dark:border-gray-700 rounded-xl outline-none font-semibold text-gray-800 dark:text-white"
                     >
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name}
-                        </option>
-                      ))}
+                      {categories
+                        .filter((c) => c.isActive !== false || String(c.id) === String(formData.categoryId))
+                        .map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                            {c.isActive === false ? ' (hidden)' : ''}
+                          </option>
+                        ))}
                     </select>
                   ) : (
                     <input
@@ -436,6 +466,12 @@ export default function MenuManagement() {
           </div>
         </div>
       )}
+      <CategoryManager
+        isOpen={isCategoriesOpen}
+        onClose={() => setIsCategoriesOpen(false)}
+        categories={categories}
+        onChanged={refreshCategories}
+      />
     </div>
   );
 }

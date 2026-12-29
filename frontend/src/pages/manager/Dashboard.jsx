@@ -4,7 +4,7 @@ import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar, LabelList, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell,
 } from 'recharts';
 import {
-  ShoppingBag, DollarSign, Utensils, Clock, Calendar, Package, Plus, FileText, BarChart3, UtensilsCrossed, Bell,
+  ShoppingBag, DollarSign, Utensils, Clock, Calendar, Package, BarChart3, UtensilsCrossed,
   AlertTriangle, CreditCard,
 } from 'lucide-react';
 import dashboardService from '../../services/dashboardService';

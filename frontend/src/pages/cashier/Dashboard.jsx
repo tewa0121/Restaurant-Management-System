@@ -5,7 +5,7 @@ import {
 } from 'recharts';
 import {
   DollarSign, FileText, Banknote, CreditCard, RotateCcw, Printer, Smartphone, Wallet, ShoppingBag, Calendar,
-  Package, AlertTriangle, Plus, Clock, Receipt,
+  Package, AlertTriangle, Plus, Clock,
 } from 'lucide-react';
 import dashboardService from '../../services/dashboardService';
 import { useAuth } from '../../context/AuthContext';

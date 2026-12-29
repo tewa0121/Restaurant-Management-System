@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
 import { FileText, Download, Loader2, FileSpreadsheet, Table2 } from 'lucide-react';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
 import reportService from '../../services/reportService';
 import { dayOffset } from '../../utils/dateRange';
 
@@ -120,21 +117,43 @@ export default function Reports() {
     }
   };
 
-  const exportPdf = () => {
-    const doc = new jsPDF({ orientation: active.columns.length > 6 ? 'landscape' : 'portrait' });
-    doc.setFontSize(14);
-    doc.text(active.title, 14, 16);
-    doc.setFontSize(9);
-    doc.text(`${from} to ${to}`, 14, 22);
-    autoTable(doc, { head: [active.columns.map((c) => c.label)], body: body(), startY: 28, styles: { fontSize: 8 } });
-    doc.save(fileName('pdf'));
+  // The PDF and Excel libraries are large, so they are only downloaded when someone exports.
+  const exportPdf = async () => {
+    try {
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+      const doc = new jsPDF({ orientation: active.columns.length > 6 ? 'landscape' : 'portrait' });
+      doc.setFontSize(14);
+      doc.text(active.title, 14, 16);
+      doc.setFontSize(9);
+      doc.text(`${from} to ${to}`, 14, 22);
+      autoTable(doc, { head: [active.columns.map((c) => c.label)], body: body(), startY: 28, styles: { fontSize: 8 } });
+      doc.save(fileName('pdf'));
+    } catch (err) {
+      setError(err.message || 'PDF export failed.');
+    }
   };
 
-  const exportXlsx = () => {
-    const sheet = XLSX.utils.aoa_to_sheet([active.columns.map((c) => c.label), ...body()]);
-    const book = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(book, sheet, active.title.slice(0, 31));
-    XLSX.writeFile(book, fileName('xlsx'));
+  const exportXlsx = async () => {
+    try {
+      const { default: ExcelJS } = await import('exceljs');
+      const book = new ExcelJS.Workbook();
+      const sheet = book.addWorksheet(active.title.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31) || 'Report');
+      sheet.addRow(active.columns.map((c) => c.label)).font = { bold: true };
+      body().forEach((row) => sheet.addRow(row));
+      sheet.columns.forEach((column, i) => {
+        column.width = Math.min(40, Math.max(12, String(active.columns[i]?.label || '').length + 4));
+      });
+      const buffer = await book.xlsx.writeBuffer();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      link.download = fileName('xlsx');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(link.href);
+    } catch (err) {
+      setError(err.message || 'Excel export failed.');
+    }
   };
 
   return (

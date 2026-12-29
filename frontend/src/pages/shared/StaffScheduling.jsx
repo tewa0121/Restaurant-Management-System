@@ -5,7 +5,7 @@ import {
 import employeeService from '../../services/employeeService';
 import { useNotification } from '../../hooks/useNotification';
 import {
-  toDateString, parseDate, todayString, addDays, startOfWeek, trimTime, nowTime,
+  toDateString, todayString, addDays, startOfWeek, trimTime, nowTime,
   formatLongDate, formatShortWeekday, formatDayMonth,
 } from '../../utils/dates';
 

@@ -27,7 +27,7 @@ export default function CustomerTrackOrder() {
   const latestId = useRef('');
 
   const [orders, setOrders] = useState([]);
-  const [selectedId, setSelectedId] = useState(initialOrderId.current);
+  const [selectedId, setSelectedId] = useState(() => searchParams.get('order') || '');
   const [tracking, setTracking] = useState(null);
   const [listLoading, setListLoading] = useState(true);
   const [trackLoading, setTrackLoading] = useState(false);

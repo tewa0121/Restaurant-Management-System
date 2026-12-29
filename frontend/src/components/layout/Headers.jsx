@@ -1,3 +1,4 @@
+import LanguageSelector from '../common/LanguageSelector';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -145,6 +146,7 @@ export function CustomerHeader({ onOpenCart, onOpenMobileMenu }) {
           </button>
         )}
 
+        <LanguageSelector />
         <ThemeToggle />
 
         <NotificationBell role="customer" />
@@ -214,6 +216,7 @@ export function PortalHeader({ role, roleName, onMenuClick }) {
       </div>
 
       <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <LanguageSelector />
         <ThemeToggle />
         <FullscreenToggle />
 

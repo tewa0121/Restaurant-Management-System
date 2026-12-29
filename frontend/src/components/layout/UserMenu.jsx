@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/I18nContext';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ChevronDown, LogOut } from 'lucide-react';
@@ -7,6 +8,7 @@ import { PROFILE_MENU } from './portalConfig';
 import { getPortalTheme } from './portalTheme';
 
 export default function UserMenu({ role, roleName }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
@@ -61,7 +63,7 @@ export default function UserMenu({ role, roleName }) {
       >
         <span className="hidden sm:block leading-tight text-right">
           <span className="block text-sm font-bold text-gray-900 dark:text-white max-w-[10rem] truncate">{name}</span>
-          <span className="block text-xs text-gray-500 dark:text-slate-400">{roleName}</span>
+          <span className="block text-xs text-gray-500 dark:text-slate-400">{t(roleName)}</span>
         </span>
         <UserAvatar name={name} src={user?.avatar} size={40} bgClass={theme.avatarBg} />
         <ChevronDown size={16} className="text-gray-500 dark:text-slate-400" />
@@ -98,7 +100,7 @@ export default function UserMenu({ role, roleName }) {
               disabled={busy}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 disabled:opacity-60 cursor-pointer"
             >
-              <LogOut size={16} /> {busy ? 'Signing out...' : 'Sign out'}
+              <LogOut size={16} /> {busy ? t('Signing out...') : t('Sign out')}
             </button>
           </div>
         </div>

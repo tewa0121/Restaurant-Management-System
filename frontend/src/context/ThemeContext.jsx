@@ -11,7 +11,7 @@ export function ThemeProvider({ children }) {
         if (saved === 'light' || saved === '"light"') return false;
         return Boolean(JSON.parse(saved));
       }
-    } catch (e) {
+    } catch {
       // Fallback if parsing fails
     }
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -20,7 +20,7 @@ export function ThemeProvider({ children }) {
   useEffect(() => {
     try {
       localStorage.setItem('resto_theme', JSON.stringify(isDarkMode));
-    } catch (e) {
+    } catch {
       // Ignore storage errors
     }
     if (isDarkMode) {

@@ -5,7 +5,9 @@ import usePolling from './usePolling';
 export default function useDashboardData(fetcher, intervalMs = 60000) {
   const mounted = useRef(true);
   const fetcherRef = useRef(fetcher);
-  fetcherRef.current = fetcher;
+  useEffect(() => {
+    fetcherRef.current = fetcher;
+  });
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);

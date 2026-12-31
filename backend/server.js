@@ -20,7 +20,7 @@ if (process.env.NODE_ENV === 'production') {
 
 const db = require('./config/database');
 const app = require('./app');
-const { runMigrations } = require('./config/migrate');
+const { ensureSchema } = require('./config/migrate');
 const { purgeOldKeys } = require('./utils/idempotency');
 
 const PORT = Number(process.env.PORT) || 5000;
@@ -51,7 +51,7 @@ async function start() {
       console.warn('Database schema is not fully seeded yet. Continuing anyway.');
     }
 
-    const migrated = await runMigrations();
+    const migrated = await ensureSchema();
     if (migrated.length) console.log(`Applied migrations: ${migrated.join(', ')}`);
     await purgeOldKeys().catch(() => {});
     setInterval(() => purgeOldKeys().catch(() => {}), 6 * 60 * 60 * 1000).unref();

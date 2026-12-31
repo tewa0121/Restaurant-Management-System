@@ -18,8 +18,7 @@ const allowedOrigins = (
 
 app.disable('x-powered-by');
 
-// Behind Caddy/Nginx set TRUST_PROXY=1 so req.ip is the real client address
-// (needed for the rate limiter and session IP logging).
+
 if (process.env.TRUST_PROXY) {
   app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 }
@@ -34,7 +33,10 @@ app.use(
       return callback(null, false);
     },
     credentials: true,
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    
+  
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
+    maxAge: 600, // browsers may cache the preflight answer for 10 minutes
   })
 );
 

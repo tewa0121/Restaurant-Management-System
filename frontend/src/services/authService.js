@@ -1,79 +1,67 @@
-import http, { getErrorMessage } from './http';
+import api, { ApiError } from './api';
 
-const normalizeAuthError = (err, fallback) => {
-  const message = getErrorMessage(err, fallback);
-  const wrapped = new Error(message);
-  wrapped.status = err?.response?.status;
-  wrapped.code = err?.response?.data?.code;
-  wrapped.errors = err?.response?.data?.errors;
+// Auth calls never trigger the global "session expired" handling (a wrong password is a 401
+// too), so every call here passes auth: false and reads the token only where it is needed.
+const PUBLIC = { auth: false };
+
+const withFallback = (err, fallback) => {
+  if (err instanceof ApiError) {
+    if (!err.message) err.message = fallback;
+    return err;
+  }
+  const wrapped = new Error(err?.message || fallback);
   wrapped.original = err;
   return wrapped;
 };
 
+const clean = (value) => String(value || '').trim();
+
 export async function loginRequest(email, password, remember = true) {
   try {
-    const res = await http.post('/auth/login', {
-      email: String(email || '').trim().toLowerCase(),
-      password,
-      remember: Boolean(remember),
-    });
-    return res.data;
+    return await api.post('/auth/login', { email: clean(email).toLowerCase(), password, remember: Boolean(remember) }, PUBLIC);
   } catch (err) {
-    throw normalizeAuthError(err, 'Login failed. Please check your credentials.');
+    throw withFallback(err, 'Login failed. Please check your credentials.');
   }
 }
 
 export async function registerRequest({ fullName, email, password, phone }) {
+  const payload = { fullName: clean(fullName), email: clean(email).toLowerCase(), password };
+  if (clean(phone)) payload.phone = clean(phone);
   try {
-    const payload = {
-      fullName: String(fullName || '').trim(),
-      email: String(email || '').trim().toLowerCase(),
-      password,
-    };
-    if (phone && String(phone).trim()) {
-      payload.phone = String(phone).trim();
-    }
-    const res = await http.post('/auth/register', payload);
-    return res.data;
+    return await api.post('/auth/register', payload, PUBLIC);
   } catch (err) {
-    throw normalizeAuthError(err, 'Registration failed. Please check your details.');
+    throw withFallback(err, 'Registration failed. Please check your details.');
   }
 }
 
 export async function fetchMe() {
   try {
-    const res = await http.get('/auth/me');
-    return res.data?.user || res.data;
+    const body = await api.get('/auth/me');
+    return body?.user || body;
   } catch (err) {
-    throw normalizeAuthError(err, 'Failed to load user profile.');
+    throw withFallback(err, 'Failed to load user profile.');
   }
 }
 
 export async function updateProfileRequest(profileData) {
   try {
-    const res = await http.put('/auth/profile', profileData);
-    return res.data;
+    return await api.put('/auth/profile', profileData);
   } catch (err) {
-    throw normalizeAuthError(err, 'Failed to update profile.');
+    throw withFallback(err, 'Failed to update profile.');
   }
 }
 
 export async function changePasswordRequest(currentPassword, newPassword) {
   try {
-    const res = await http.put('/auth/change-password', {
-      currentPassword,
-      newPassword,
-    });
-    return res.data;
+    return await api.put('/auth/change-password', { currentPassword, newPassword });
   } catch (err) {
-    throw normalizeAuthError(err, 'Failed to change password.');
+    throw withFallback(err, 'Failed to change password.');
   }
 }
 
 export async function logoutRequest() {
   try {
-    const res = await http.post('/auth/logout');
-    return res.data;
+    return await api.post('/auth/logout');
   } catch {
     return { success: true };
   }
@@ -81,34 +69,27 @@ export async function logoutRequest() {
 
 export async function forgotPasswordRequest(email) {
   try {
-    const res = await http.post('/auth/forgot-password', {
-      email: String(email || '').trim().toLowerCase(),
-    });
-    return res.data;
+    return await api.post('/auth/forgot-password', { email: clean(email).toLowerCase() }, PUBLIC);
   } catch (err) {
-    throw normalizeAuthError(err, 'Failed to send password reset request.');
+    throw withFallback(err, 'Failed to send password reset request.');
   }
 }
 
 export async function resetPasswordRequest(token, password) {
   try {
-    const res = await http.post('/auth/reset-password', {
-      token: String(token || '').trim(),
-      password,
-    });
-    return res.data;
+    return await api.post('/auth/reset-password', { token: clean(token), password }, PUBLIC);
   } catch (err) {
-    throw normalizeAuthError(err, 'Failed to reset password.');
+    throw withFallback(err, 'Failed to reset password.');
   }
 }
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
 // Which social providers the server has credentials for: { google, microsoft, apple }.
 export async function oauthProvidersRequest() {
   try {
-    const res = await http.get('/auth/oauth/providers');
-    return res.data?.providers || {};
+    const body = await api.get('/auth/oauth/providers', undefined, PUBLIC);
+    return body?.providers || {};
   } catch {
     return {};
   }
@@ -121,10 +102,9 @@ export const oauthStartUrl = (provider, remember = true) =>
 // Swap the one-time ticket from the redirect for a normal { token, user } session.
 export async function oauthExchangeRequest(ticket) {
   try {
-    const res = await http.post('/auth/oauth/exchange', { ticket });
-    return res.data;
+    return await api.post('/auth/oauth/exchange', { ticket }, PUBLIC);
   } catch (err) {
-    throw normalizeAuthError(err, 'Social sign-in failed. Please try again.');
+    throw withFallback(err, 'Social sign-in failed. Please try again.');
   }
 }
 

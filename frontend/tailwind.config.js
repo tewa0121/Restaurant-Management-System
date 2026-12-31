@@ -11,6 +11,9 @@ export default {
         // The same font the design uses (it is loaded in index.html).
         sans: [
           '"Plus Jakarta Sans"',
+          '"Noto Sans Ethiopic"',
+          '"Abyssinica SIL"',
+          'Nyala',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',

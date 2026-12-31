@@ -1,5 +1,26 @@
 import api, { getStoredUser } from './api';
 
+// Identical orders submitted within a few seconds (a double-click, or a retry after a flaky
+// connection) share one Idempotency-Key, so the server creates the order only once.
+const IDEMPOTENCY_WINDOW_MS = 10000;
+const recentOrderKeys = new Map();
+const makeKey = () =>
+  (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`).replace(/[^A-Za-z0-9_-]/g, '');
+
+function idempotencyKeyFor(orderData) {
+  const now = Date.now();
+  for (const [fingerprint, entry] of recentOrderKeys) {
+    if (now - entry.at > IDEMPOTENCY_WINDOW_MS) recentOrderKeys.delete(fingerprint);
+  }
+  const fingerprint = JSON.stringify(orderData);
+  const existing = recentOrderKeys.get(fingerprint);
+  if (existing) return existing.key;
+  const key = makeKey();
+  recentOrderKeys.set(fingerprint, { key, at: now });
+  return key;
+}
+
+
 const unwrapList = (res) => {
   if (Array.isArray(res)) return res;
   if (Array.isArray(res?.data)) return res.data;
@@ -74,7 +95,7 @@ export const orderService = {
   },
 
   createOrder: async (orderData) => {
-    const res = await api.post('/orders', orderData);
+    const res = await api.post('/orders', orderData, { headers: { 'Idempotency-Key': idempotencyKeyFor(orderData) } });
     return unwrapItem(res);
   },
 

@@ -1,5 +1,5 @@
 const BASE_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+  import.meta.env.VITE_API_URL || '/api'
 ).replace(/\/$/, '');
 
 export const TOKEN_KEY = 'token';
@@ -72,17 +72,22 @@ const buildUrl = (path, params) => {
   return url.toString();
 };
 
-async function request(method, path, { params, body, auth = true, raw = false } = {}) {
-  const headers = {};
+const DEFAULT_TIMEOUT_MS = 20000;
+
+async function request(method, path, { params, body, auth = true, raw = false, headers: extraHeaders, timeout = DEFAULT_TIMEOUT_MS } = {}) {
+  const headers = { ...(extraHeaders || {}) };
   const token = getToken();
   if (auth && token) {
     headers.Authorization = `Bearer ${token}`;
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
   const options = {
     method,
     headers,
     credentials: 'include',
+    signal: controller.signal,
   };
 
   if (body !== undefined) {
@@ -97,12 +102,13 @@ async function request(method, path, { params, body, auth = true, raw = false } 
   let response;
   try {
     response = await fetch(buildUrl(path, params), options);
-  } catch {
-    throw new ApiError(
-      'Cannot reach the server. Please check that the backend is running.',
-      0,
-      'NETWORK_ERROR'
-    );
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new ApiError('The server is taking too long to respond. Please try again.', 0, 'TIMEOUT');
+    }
+    throw new ApiError('Cannot reach the server. Please check your connection and try again.', 0, 'NETWORK_ERROR');
+  } finally {
+    clearTimeout(timer);
   }
 
   if (raw && response.ok) {

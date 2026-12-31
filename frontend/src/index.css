@@ -6,6 +6,30 @@
   body {
     @apply bg-gray-50 text-gray-900 font-sans antialiased;
   }
+
+  /* Ethiopic script has tall ascenders and stacked marks; give it a little more room. */
+  html[lang='am'] body {
+    line-height: 1.7;
+  }
+
+  /* Keyboard users must always be able to see where they are. Mouse clicks do not trigger this. */
+  :focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* Respect the operating-system "reduce motion" setting (vestibular disorders, low-end devices). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 
